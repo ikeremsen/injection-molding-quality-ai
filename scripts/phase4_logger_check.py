@@ -1,6 +1,6 @@
 """Phase 4d: score candidate logger configurations on SKZ (grouped CV).
 
-Run from `05 Code`:  python scripts/phase4_logger_check.py
+Run from the repository root:  python scripts/phase4_logger_check.py
 Writes results/tables/phase4_logger_check.csv
 
 Caveat: the candidate sets were proposed after looking at the Phase 4 selection
@@ -8,7 +8,6 @@ results on the same data, so these scores are mildly optimistic. The nested
 selection curves (phase4_selection_curves.png) are the unbiased version.
 """
 import runpy
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -17,12 +16,12 @@ from joblib import Parallel, delayed
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import make_pipeline
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import _imp, make_classifier
+
 ns = runpy.run_path(str(Path(__file__).with_name("phase4_skz.py")), run_name="lib")
 df, CH_COLS, CHANNELS, TARGETS = ns["df"], ns["CH_COLS"], ns["CHANNELS"], ns["TARGETS"]
 score, splits, DAY, X_ALL = ns["score"], ns["splits"], ns["DAY"], ns["X_ALL"]
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import _imp, make_classifier  # noqa: E402
 
 CHEAP = ["screw_position", "melt_pressure", "clamp_force", "mold_temperature", "plastification", "injection_speed"]
 CONFIGS = {
@@ -42,7 +41,8 @@ def cols_for(channels, curves):
 def model(kind, seed):
     if kind == "cls":
         return make_classifier("logreg", seed)
-    return make_pipeline(_imp(), RandomForestRegressor(n_estimators=200, min_samples_leaf=3, n_jobs=1, random_state=seed))
+    return make_pipeline(_imp(), RandomForestRegressor(n_estimators=200, min_samples_leaf=3, n_jobs=1,
+                                                       random_state=seed))
 
 
 def job(target, cfg, seed):

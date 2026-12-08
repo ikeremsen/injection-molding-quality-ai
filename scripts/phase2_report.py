@@ -1,21 +1,25 @@
 """Phase 2 figures and markdown tables from the result CSVs (no model fitting here).
 
-Run from `05 Code` after phase2_skz_classification.py and phase2_skz_regression.py:
+Run from the repository root after phase2_skz_classification.py and phase2_skz_regression.py:
     python scripts/phase2_report.py
 """
-import sys
+import os
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
+from imqai.loaders import RESULTS_DIR
 
-TAB, FIG = RESULTS_DIR / "tables", RESULTS_DIR / "figures"
+plt.switch_backend("Agg")  # file output only, no window
+
+TAB = RESULTS_DIR / "tables"          # inputs: the result tables
+# Outputs go to results/ by default. IMQAI_REPORT_DIR sends figures and the markdown
+# summary to another folder instead (used by make_figures_from_tables.py).
+_OUT = Path(os.environ["IMQAI_REPORT_DIR"]) if os.environ.get("IMQAI_REPORT_DIR") else None
+FIG = _OUT or RESULTS_DIR / "figures"
+MD_OUT = _OUT or TAB
 FIG.mkdir(parents=True, exist_ok=True)
 
 LADDER = ["L1_settings", "L2_cycle", "L3_tc_env", "L3_clean", "L4_curves"]
@@ -43,7 +47,7 @@ PANELS = [("group_5fold", "all (pooled out-of-fold)", "Grouped 5-fold CV\n(47 gr
 def ladder_plot(summ, target, metric, ylabel, fname, ylim=(0.3, 1.02), ref=0.5):
     fig, axes = plt.subplots(1, 4, figsize=(13, 3.6), sharey=True)
     x = np.arange(len(LADDER))
-    for ax, (scheme, test, title) in zip(axes, PANELS):
+    for ax, (scheme, test, title) in zip(axes, PANELS, strict=True):
         sub = summ[(summ.target == target) & (summ.scheme == scheme) & (summ.test == test)]
         npos = sub["n_pos_groups"].iloc[0] if len(sub) else 0
         ax.set_title(f"{title}\nNOK groups in test: {npos}" if target else title, fontsize=8.5, color=INK)
@@ -93,7 +97,7 @@ if __name__ == "__main__":
         for metric in ["roc_auc", "pr_auc", "bal_acc_05", "bal_acc_tuned"]:
             lines.append(f"\n## {t}: {metric} (mean ± std over seeds)\n")
             sub = cls[cls.target == t].copy()
-            sub["val"] = [pm(a, b) for a, b in zip(sub[f"{metric}_mean"], sub[f"{metric}_std"])]
+            sub["val"] = [pm(a, b) for a, b in zip(sub[f"{metric}_mean"], sub[f"{metric}_std"], strict=True)]
             sub["where"] = sub.scheme.str.replace("leave_one_day_out", "LODO") + " " + sub.test.str.replace(
                 "all (pooled out-of-fold)", "")
             piv = sub.pivot_table(index=["where", "features"], columns="model", values="val",
@@ -118,12 +122,14 @@ if __name__ == "__main__":
         for scheme_name, test in splits:
             sub = reg[(reg.scheme == scheme_name) & (reg.test == test)].copy()
             lines.append(f"\n## {scheme_name} {'' if 'pooled' in test else test}\n")
-            sub["MAE [g]"] = [pm(a, b) for a, b in zip(sub.mae_mean, sub.mae_std)]
-            sub["R2 overall"] = [pm(a, b) for a, b in zip(sub.r2_mean, sub.r2_std)]
-            sub["R2 within day"] = [pm(a, b) for a, b in zip(sub.r2_within_day_mean_mean, sub.r2_within_day_mean_std)]
+            sub["MAE [g]"] = [pm(a, b) for a, b in zip(sub.mae_mean, sub.mae_std, strict=True)]
+            sub["R2 overall"] = [pm(a, b) for a, b in zip(sub.r2_mean, sub.r2_std, strict=True)]
+            sub["R2 within day"] = [pm(a, b) for a, b in
+                                    zip(sub.r2_within_day_mean_mean, sub.r2_within_day_mean_std, strict=True)]
             cols_out = ["features", "model", "MAE [g]", "R2 overall", "R2 within day"]
             if "r_within_test_mean" in sub and sub.r_within_test_mean.notna().any():
-                sub["r (ranking) in test day"] = [pm(a, b) for a, b in zip(sub.r_within_test_mean, sub.r_within_test_std)]
+                sub["r (ranking) in test day"] = [pm(a, b) for a, b in
+                                                  zip(sub.r_within_test_mean, sub.r_within_test_std, strict=True)]
                 cols_out.append("r (ranking) in test day")
             lines.append(md_table(sub, cols_out))
         # figure: MAE in grams along the ladder (log scale), reference = mean weight per material
@@ -133,7 +139,7 @@ if __name__ == "__main__":
                    ("leave_one_day_out", "2021-12-15", "Train both PP days → test ABS")]
         fig, axes = plt.subplots(1, 4, figsize=(13, 3.8), sharey=True)
         x = np.arange(len(LADDER))
-        for ax, (scheme_name, test, title) in zip(axes, rpanels):
+        for ax, (scheme_name, test, title) in zip(axes, rpanels, strict=True):
             sub = reg[(reg.scheme == scheme_name) & (reg.test == test)]
             ax.set_title(title, fontsize=8.5)
             ref = sub[sub.model == "material_mean"].mae_mean
@@ -157,5 +163,5 @@ if __name__ == "__main__":
         fig.savefig(FIG / "phase2_partweight_mae_ladder.png", dpi=150)
         plt.close(fig)
 
-    (TAB / "phase2_tables.md").write_text("\n".join(lines), encoding="utf-8")
-    print("written", TAB / "phase2_tables.md")
+    (MD_OUT / "phase2_tables.md").write_text("\n".join(lines), encoding="utf-8")
+    print("written", MD_OUT / "phase2_tables.md")

@@ -1,22 +1,27 @@
 """Phase 4 figures and tables (no model fitting).
 
-Run from `05 Code` after phase4_skz.py and phase4_polenta.py:
+Run from the repository root after phase4_skz.py and phase4_polenta.py:
     python scripts/phase4_report.py
 """
-import sys
+import os
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.signals import CHANNEL_INFO  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.signals import CHANNEL_INFO
 
-TAB, FIG = RESULTS_DIR / "tables", RESULTS_DIR / "figures"
+plt.switch_backend("Agg")  # file output only, no window
+
+TAB = RESULTS_DIR / "tables"          # inputs: the result tables
+# Outputs go to results/ by default. IMQAI_REPORT_DIR sends figures and the markdown
+# summary to another folder instead (used by make_figures_from_tables.py).
+_OUT = Path(os.environ["IMQAI_REPORT_DIR"]) if os.environ.get("IMQAI_REPORT_DIR") else None
+FIG = _OUT or RESULTS_DIR / "figures"
+MD_OUT = _OUT or TAB
+FIG.mkdir(parents=True, exist_ok=True)
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                      "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb",
@@ -57,7 +62,8 @@ if __name__ == "__main__":
 
     freq = pd.DataFrame({
         **{t: top3_share(sk_steps, "target", t, lambda s: s.variant == "measured signals only") for t in SKZ_T},
-        **{t: top3_share(po_steps, "task", t, lambda s: s.subset == "clean rows") for t in ["waste_vs_rest", "4_class"]},
+        **{t: top3_share(po_steps, "task", t, lambda s: s.subset == "clean rows")
+           for t in ["waste_vs_rest", "4_class"]},
     })
     first = pd.DataFrame({
         **{t: sk_steps[(sk_steps.target == t) & (sk_steps.variant == "measured signals only") & (sk_steps.k == 1)]
@@ -95,7 +101,7 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(1, 6, figsize=(15, 3.4))
     panels = [("skz", t) for t in SKZ_T] + [("po", t) for t in ["waste_vs_rest", "4_class"]]
     curve_rows = []
-    for ax, (src, t) in zip(axes, panels):
+    for ax, (src, t) in zip(axes, panels, strict=True):
         if src == "skz":
             sub = sk_scores[sk_scores.target == t]
             variants = [("with setpoints", "#8a8984", "--"), ("measured signals only", "#2a78d6", "-")]
@@ -138,22 +144,27 @@ if __name__ == "__main__":
         lambda s: s / s.sum()).unstack(["target", "model"])
     lines.append("\n## SKZ SHAP share per channel (sum of mean |SHAP| of its features / total)\n")
     lines.append(md(sh.reindex(CH_ORDER).reset_index()))
-    pp = po_imp[po_imp.level == "channel"].groupby(["task", "subset", "name"]).perm_drop.mean().unstack(["task", "subset"])
+    pp = (po_imp[po_imp.level == "channel"].groupby(["task", "subset", "name"]).perm_drop.mean()
+          .unstack(["task", "subset"]))
     lines.append("\n## Polenta channel permutation importance (AUC drop)\n")
     lines.append(md(pp.reset_index()))
-    pf = po_imp[po_imp.level == "feature"].groupby(["task", "subset", "name"]).perm_drop.mean().unstack(["task", "subset"])
+    pf = (po_imp[po_imp.level == "feature"].groupby(["task", "subset", "name"]).perm_drop.mean()
+          .unstack(["task", "subset"]))
     lines.append("\n## Polenta feature permutation importance (AUC drop)\n")
     lines.append(md(pf.reset_index()))
 
     # ---------- D. top SHAP features (SKZ NOK logreg, SKZ weight rf, Polenta waste clean)
     fig, axes = plt.subplots(1, 3, figsize=(14, 4.6))
     specs = [(sk_shap[(sk_shap.target == "LBL_NOK") & (sk_shap.model == "logreg")], "SKZ NOK — logistic regression"),
-             (sk_shap[(sk_shap.target == "SCA_PartWeight") & (sk_shap.model == "rf")], "SKZ part weight — random forest"),
-             (po_shap[(po_shap.task == "waste_vs_rest") & (po_shap.subset == "clean rows")], "Polenta waste — RF, clean rows")]
-    for ax, (d, title) in zip(axes, specs):
+             (sk_shap[(sk_shap.target == "SCA_PartWeight") & (sk_shap.model == "rf")],
+              "SKZ part weight — random forest"),
+             (po_shap[(po_shap.task == "waste_vs_rest") & (po_shap.subset == "clean rows")],
+              "Polenta waste — RF, clean rows")]
+    for ax, (d, title) in zip(axes, specs, strict=True):
         top = d.groupby(["feature", "channel"]).mean_abs_shap.mean().sort_values().tail(12).reset_index()
         ax.barh(range(len(top)), top.mean_abs_shap, color="#2a78d6", height=0.7)
-        ax.set_yticks(range(len(top)), [f"{f[:38]}  [{c.replace('_', ' ')}]" for f, c in zip(top.feature, top.channel)],
+        ytick_labels = [f"{f[:38]}  [{c.replace('_', ' ')}]" for f, c in zip(top.feature, top.channel, strict=True)]
+        ax.set_yticks(range(len(top)), ytick_labels,
                       fontsize=6.8)
         ax.set_title(title, fontsize=9)
         ax.set_xlabel("mean |SHAP| on test folds")
@@ -165,5 +176,5 @@ if __name__ == "__main__":
         top = d.groupby(["feature", "channel"]).mean_abs_shap.mean().sort_values(ascending=False).head(15).reset_index()
         lines.append(f"\n## Top SHAP features: {title}\n")
         lines.append(md(top))
-    (TAB / "phase4_tables.md").write_text("\n".join(lines), encoding="utf-8")
-    print("written", TAB / "phase4_tables.md")
+    (MD_OUT / "phase4_tables.md").write_text("\n".join(lines), encoding="utf-8")
+    print("written", MD_OUT / "phase4_tables.md")

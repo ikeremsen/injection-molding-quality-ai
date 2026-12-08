@@ -1,25 +1,21 @@
 """Phase 2a: SKZ defect classification. Feature ladder x models x validation schemes.
 
-Run from `05 Code`:
+Run from the repository root:
     python scripts/phase2_skz_classification.py
 Writes:
     results/tables/phase2_cls_runs.csv     one row per (target, scheme, test, features, model, seed)
     results/tables/phase2_cls_summary.csv  mean and std over seeds
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
-from sklearn.model_selection import StratifiedGroupKFold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import (CLASSIFIERS, SEEDS, classification_metrics,  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import (grouped_splits, CLASSIFIERS, SEEDS, classification_metrics,
                           cross_day_splits, drop_unavailable, make_classifier, tuned_threshold)
-from src.skz_features import load_skz_model_table  # noqa: E402
+from imqai.skz_features import load_skz_model_table
 
 TARGETS = ["LBL_NOK", "LBL_SinkMarks", "LBL_Underfilled"]
 CROSS_DAY_SEEDS = SEEDS[:3]   # only model randomness changes between seeds here (the split is fixed)
@@ -50,8 +46,7 @@ def run_group_cv(target, fs, model_name, seed):
     cols = FEATURE_SETS[fs]
     X, y = df[cols], df[target].astype(int).values
     p_all, yhat_all, stumps = np.zeros(len(y)), np.zeros(len(y), int), []
-    cv = StratifiedGroupKFold(5, shuffle=True, random_state=seed)
-    for tr, te in cv.split(X, y, GROUPS):
+    for tr, te in grouped_splits(y, GROUPS, seed):
         p, yhat, sf = fit_predict(model_name, seed, X.iloc[tr], y[tr], GROUPS[tr], X.iloc[te])
         p_all[te], yhat_all[te] = p, yhat
         stumps.append(sf)

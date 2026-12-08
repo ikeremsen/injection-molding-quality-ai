@@ -1,6 +1,6 @@
 """Phase 2b: SKZ part-weight regression (SCA_PartWeight). Feature ladder x models x validation.
 
-Run from `05 Code`:
+Run from the repository root:
     python scripts/phase2_skz_regression.py
 Writes results/tables/phase2_reg_runs.csv and phase2_reg_summary.csv.
 
@@ -10,20 +10,16 @@ overall R^2 looks great without saying anything about process control. R^2
 computed inside each day measures what matters: telling good and bad settings
 apart for the same material.
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
-from sklearn.model_selection import GroupKFold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import (REGRESSORS, SEEDS, cross_day_splits, drop_unavailable,  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import (grouped_splits, REGRESSORS, SEEDS, cross_day_splits, drop_unavailable,
                           make_regressor, regression_metrics)
-from src.skz_features import load_skz_model_table  # noqa: E402
+from imqai.skz_features import load_skz_model_table
 
 TARGET = "SCA_PartWeight"
 CROSS_DAY_SEEDS = SEEDS[:3]
@@ -51,7 +47,7 @@ def predict(model_name, seed, cols, tr, te):
 def run_group_cv(fs, model_name, seed):
     cols = FEATURE_SETS[fs]
     pred = np.zeros(len(Y))
-    for tr, te in GroupKFold(5, shuffle=True, random_state=seed).split(df, Y, GROUPS):
+    for tr, te in grouped_splits(Y, GROUPS, seed, stratified=False):
         pred[te] = predict(model_name, seed, cols, tr, te)
     row = regression_metrics(Y, pred, DAYS)
     row.update(scheme="group_5fold", test="all (pooled out-of-fold)", features=fs,

@@ -1,21 +1,26 @@
 """Phase 3 figures and markdown tables from results/tables/phase3_*.csv (no model fitting).
 
-Run from `05 Code`:  python scripts/phase3_report.py
+Run from the repository root:  python scripts/phase3_report.py
 """
 import ast
-import sys
+import os
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
+from imqai.loaders import RESULTS_DIR
 
-TAB, FIG = RESULTS_DIR / "tables", RESULTS_DIR / "figures"
+plt.switch_backend("Agg")  # file output only, no window
+
+TAB = RESULTS_DIR / "tables"          # inputs: the result tables
+# Outputs go to results/ by default. IMQAI_REPORT_DIR sends figures and the markdown
+# summary to another folder instead (used by make_figures_from_tables.py).
+_OUT = Path(os.environ["IMQAI_REPORT_DIR"]) if os.environ.get("IMQAI_REPORT_DIR") else None
+FIG = _OUT or RESULTS_DIR / "figures"
+MD_OUT = _OUT or TAB
+FIG.mkdir(parents=True, exist_ok=True)
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 STYLE = {"logreg": ("#2a78d6", "o", "logistic regression"), "rf": ("#eb6834", "s", "random forest"),
          "gb": ("#1baf7a", "^", "gradient boosting"), "stump": ("#8a8984", "D", "single-feature threshold"),
@@ -48,7 +53,7 @@ if __name__ == "__main__":
               ("waste_vs_rest", "roc_auc", "waste vs rest: ROC-AUC")]
     fig, axes = plt.subplots(2, 2, figsize=(11, 6.5), sharex=True)
     x = np.arange(len(CONDS))
-    offs = dict(zip(STYLE, np.linspace(-0.24, 0.24, len(STYLE))))
+    offs = dict(zip(STYLE, np.linspace(-0.24, 0.24, len(STYLE)), strict=True))
     for i, (task, metric, title) in enumerate(panels):
         for j, fs in enumerate(["all_13", "basic_6"]):
             ax = axes[i, j]
@@ -61,7 +66,8 @@ if __name__ == "__main__":
             ax.text(2.5, 0.27, "optimistic reference only", ha="center", fontsize=7, color=MUTED)
             ax.set_ylim(0.25, 1.02)
             ax.grid(axis="y", color=GRID)
-            ax.set_title(f"{title} — {'all 13 features' if fs == 'all_13' else '6 basic features (no pressure/force/torque)'}",
+            fs_label = 'all 13 features' if fs == 'all_13' else '6 basic features (no pressure/force/torque)'
+            ax.set_title(f"{title} — {fs_label}",
                          fontsize=8.5, color=INK)
             ax.set_xticks(x, COND_LABEL, fontsize=7.5)
     axes[0, 0].legend(fontsize=7, frameon=False, loc="lower left")
@@ -74,7 +80,7 @@ if __name__ == "__main__":
     cm = pd.read_csv(TAB / "phase3_confusion.csv")
     names = ["waste", "acceptable", "target", "inefficient"]
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
-    for ax, subset in zip(axes, ["all rows", "clean rows"]):
+    for ax, subset in zip(axes, ["all rows", "clean rows"], strict=True):
         r = cm[(cm.task == "4_class") & (cm.features == "all_13") & (cm.subset == subset)
                & (cm.scheme == "within-class chunks") & (cm.model == "rf") & (cm.seed == 0)].iloc[0]
         m = np.array(ast.literal_eval(r.cm), float)
@@ -101,11 +107,11 @@ if __name__ == "__main__":
         sub = s[s.task == task].copy()
         out = sub[["features", "subset", "scheme", "model"]].copy()
         for c in cols:
-            out[c] = [pm(a, b) for a, b in zip(sub[f"{c}_mean"], sub.get(f"{c}_std_seeds", np.nan))] \
+            out[c] = [pm(a, b) for a, b in zip(sub[f"{c}_mean"], sub.get(f"{c}_std_seeds", np.nan), strict=True)] \
                 if f"{c}_std_seeds" in sub else sub[f"{c}_mean"].round(3)
         out["min balanced acc. over folds"] = sub["fold_bacc_min_mean"].round(3)
         out["majority rate"] = sub["majority_rate"].round(3)
         lines.append(f"\n## {task}\n")
         lines.append(md(out))
-    (TAB / "phase3_tables.md").write_text("\n".join(lines), encoding="utf-8")
-    print("written", TAB / "phase3_tables.md")
+    (MD_OUT / "phase3_tables.md").write_text("\n".join(lines), encoding="utf-8")
+    print("written", MD_OUT / "phase3_tables.md")

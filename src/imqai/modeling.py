@@ -99,6 +99,17 @@ def best_threshold(y, p) -> float:
     return float(cands[int(np.argmax(scores))])
 
 
+def grouped_splits(y, groups, seed: int, n_splits: int = 5, stratified: bool = True):
+    """Grouped k-fold: all rows of one group (one setting point) land on the same side.
+
+    stratified=True keeps the share of bad groups similar in every fold
+    (StratifiedGroupKFold, for OK/bad targets); stratified=False is plain
+    GroupKFold (for regression targets). Yields (train_idx, test_idx).
+    """
+    cv_class = StratifiedGroupKFold if stratified else GroupKFold
+    return cv_class(n_splits, shuffle=True, random_state=seed).split(np.zeros(len(y)), y, groups)
+
+
 def tuned_threshold(model, X, y, groups, seed: int, n_inner: int = 3) -> float:
     """Inner grouped CV on the TRAINING rows -> out-of-fold probabilities -> threshold."""
     n_pos_groups = pd.Series(y).groupby(np.asarray(groups)).max().sum()
@@ -106,7 +117,7 @@ def tuned_threshold(model, X, y, groups, seed: int, n_inner: int = 3) -> float:
     if k < 2:
         return 0.5
     oof = np.full(len(y), np.nan)
-    for tr, va in StratifiedGroupKFold(k, shuffle=True, random_state=seed).split(X, y, groups):
+    for tr, va in grouped_splits(y, groups, seed, n_splits=k):
         if len(np.unique(y[tr])) < 2:
             continue
         m = clone(model).fit(X.iloc[tr], y[tr])

@@ -7,22 +7,65 @@ one channel are permuted, dropped or added together.
 The same channel names are used for SKZ and Polenta, so the two datasets can be
 compared in one table.
 """
-import numpy as np
 import pandas as pd
 
 # name -> (what it measures, where it comes from, typical cost)
 CHANNEL_INFO = {
-    "setpoints":           ("machine setpoints (target values)", "machine controller (OPC-UA / EUROMAP 77)", "free if the controller can be read"),
-    "screw_position":      ("screw position -> shot volume, cushion, dosing stroke", "machine (position transducer)", "standard signal"),
-    "melt_pressure":       ("hydraulic / melt pressure at the screw (injection, holding, back pressure)", "machine (pressure transducer)", "standard signal"),
-    "cavity_pressure":     ("pressure inside the mold cavity", "extra piezo sensor in the mold", "expensive, mold-specific"),
-    "injection_speed":     ("screw speed during injection, injection power", "machine", "standard signal"),
-    "plastification":      ("screw rotation, plastification torque and time", "machine (drive)", "standard signal"),
-    "clamp_force":         ("clamping force", "machine (tie-bar / hydraulic)", "standard signal"),
-    "phase_timing":        ("durations of injection, holding, cooling, mold movements, cycle time", "machine timers", "standard signal"),
-    "barrel_temperature":  ("barrel / nozzle / flange temperatures", "machine heater zones", "standard signal"),
-    "mold_temperature":    ("mold / coolant temperature", "temperature-control unit or mold thermocouple", "cheap"),
-    "tcu_flow_power":      ("coolant flow, pressure, pump and heater power", "temperature-control unit (EUROMAP 82)", "needs a networked TCU"),
+    "setpoints": (
+        "machine setpoints (target values)",
+        "machine controller (OPC-UA / EUROMAP 77)",
+        "free if the controller can be read",
+    ),
+    "screw_position": (
+        "screw position -> shot volume, cushion, dosing stroke",
+        "machine (position transducer)",
+        "standard signal",
+    ),
+    "melt_pressure": (
+        "hydraulic / melt pressure at the screw (injection, holding, back pressure)",
+        "machine (pressure transducer)",
+        "standard signal",
+    ),
+    "cavity_pressure": (
+        "pressure inside the mold cavity",
+        "extra piezo sensor in the mold",
+        "expensive, mold-specific",
+    ),
+    "injection_speed": (
+        "screw speed during injection, injection power",
+        "machine",
+        "standard signal",
+    ),
+    "plastification": (
+        "screw rotation, plastification torque and time",
+        "machine (drive)",
+        "standard signal",
+    ),
+    "clamp_force": (
+        "clamping force",
+        "machine (tie-bar / hydraulic)",
+        "standard signal",
+    ),
+    "phase_timing": (
+        "durations of injection, holding, cooling, mold movements, cycle time",
+        "machine timers",
+        "standard signal",
+    ),
+    "barrel_temperature": (
+        "barrel / nozzle / flange temperatures",
+        "machine heater zones",
+        "standard signal",
+    ),
+    "mold_temperature": (
+        "mold / coolant temperature",
+        "temperature-control unit or mold thermocouple",
+        "cheap",
+    ),
+    "tcu_flow_power": (
+        "coolant flow, pressure, pump and heater power",
+        "temperature-control unit (EUROMAP 82)",
+        "needs a networked TCU",
+    ),
 }
 
 

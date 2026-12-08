@@ -1,6 +1,6 @@
 """Phase 4a: which SKZ signals matter? Importance per channel, under grouped CV.
 
-Run from `05 Code`:   python scripts/phase4_skz.py
+Run from the repository root:   python scripts/phase4_skz.py
 Writes results/tables/phase4_skz_importance.csv, phase4_skz_shap_features.csv,
        phase4_skz_selection.csv
 
@@ -21,9 +21,7 @@ removed before taking |error|. This assumes the daily level is recalibrated (for
 example with one weighed reference part), which Phase 2 showed is necessary
 anyway, and keeps the material / day level from dominating the importance.
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -31,14 +29,12 @@ import shap
 from joblib import Parallel, delayed
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import _imp, make_classifier, make_regressor  # noqa: E402
-from src.signals import add_previous_cycle_dosing, channel_table, skz_channel  # noqa: E402
-from src.skz_features import load_skz_model_table  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import _imp, grouped_splits, make_classifier, make_regressor
+from imqai.signals import add_previous_cycle_dosing, channel_table, skz_channel
+from imqai.skz_features import load_skz_model_table
 
 OUT = RESULTS_DIR / "tables"
 TARGETS = {"LBL_NOK": "cls", "LBL_SinkMarks": "cls", "LBL_Underfilled": "cls", "SCA_PartWeight": "reg"}
@@ -72,11 +68,8 @@ def score(kind, y, pred, days):
     return -np.abs(res).mean()
 
 
-def splits(kind, y, seed, n=5, groups=G, X=None):
-    X = np.zeros(len(y)) if X is None else X
-    if kind == "cls":
-        return StratifiedGroupKFold(n, shuffle=True, random_state=seed).split(X, y, groups)
-    return GroupKFold(n, shuffle=True, random_state=seed).split(X, y, groups)
+def splits(kind, y, seed, n=5, groups=G):
+    return grouped_splits(y, groups, seed, n_splits=n, stratified=(kind == "cls"))
 
 
 def build(kind, model_name, seed):
@@ -125,7 +118,8 @@ def importance_job(target, model_name, seed):
         if np.isnan(base):
             continue
         for ch in CHANNELS:
-            drops = [base - score(kind, y[te], predict(kind, model, permute_within_day(X_te, CH_COLS[ch], DAY[te], rng)),
+            drops = [base - score(kind, y[te],
+                                  predict(kind, model, permute_within_day(X_te, CH_COLS[ch], DAY[te], rng)),
                                   DAY[te]) for _ in range(N_REPEATS)]
             rows.append(dict(target=target, model=model_name, seed=seed, fold=fold, channel=ch,
                              base_score=base, perm_drop=np.mean(drops)))
@@ -194,8 +188,8 @@ if __name__ == "__main__":
     sel_tasks = [delayed(selection_job)(t, v, s) for t in TARGETS
                  for v in ["with setpoints", "measured signals only"] for s in SEL_SEEDS]
     res = Parallel(n_jobs=-1, verbose=5)(imp_tasks + sel_tasks)
-    imp, shp = zip(*res[:len(imp_tasks)])
-    sel, sel_sum = zip(*res[len(imp_tasks):])
+    imp, shp = zip(*res[:len(imp_tasks)], strict=True)
+    sel, sel_sum = zip(*res[len(imp_tasks):], strict=True)
     pd.concat(imp).to_csv(OUT / "phase4_skz_importance.csv", index=False)
     s = pd.concat(shp).merge(CHMAP, on="feature")
     s.to_csv(OUT / "phase4_skz_shap_features.csv", index=False)

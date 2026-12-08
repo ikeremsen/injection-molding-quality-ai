@@ -5,7 +5,7 @@ Scripts: `scripts/phase2_skz_classification.py` (≈33 min on 12 cores), `script
 
 ## Setup in one paragraph
 - **Feature ladder:** L1 settings (corrected from the PDF) → L2 machine cycle values (QUA + DXP scalars + CALC; oil temperature removed because it is a warm-up clock)
-  → L3 + temperature-control means and ENV (as in the brief, *contains day proxies*) → L3-clean (TC means without the day-constant ones, no ENV)
+  → L3 + temperature-control means and ENV (as in my plan, *contains day proxies*) → L3-clean (TC means without the day-constant ones, no ENV)
   → L4 + 111 curve features. The curve features are max / mean / area / slope / end value per phase (injection, holding, plastification), cut by the machine's own trigger signals, for melt pressure, cavity pressure, screw position, speed and rpm, plastification torque and clamp force.
 - **Models:** majority class, single-feature threshold (a depth-1 tree that picks its feature and threshold on training data), logistic regression, random forest, gradient boosting. Fixed, modest hyperparameters; no search.
 - **Validation:** stratified grouped 5-fold CV (group = day + experiment) × 5 seeds, and leave-one-day-out × 3 seeds. "Train PP → test ABS" is *the same split* as leaving out the ABS day, so it is reported once.
@@ -15,7 +15,7 @@ Scripts: `scripts/phase2_skz_classification.py` (≈33 min on 12 cores), `script
 | Check | Result |
 |---|---|
 | Labels shuffled between groups, logistic regression L3-clean | AUC mean 0.51, **95th percentile 0.64**, max 0.73 (20 shuffles). With 47 groups, AUC ≈ 0.65 can happen by luck. |
-| Effect of the SET_ corrections (settings only, grouped CV) | RF 0.72 → 0.88, LR 0.78 → 0.91, GB 0.80 → 0.93. This explains your earlier 0.68. |
+| Effect of the SET_ corrections (settings only, grouped CV) | RF 0.72 → 0.88, LR 0.78 → 0.91, GB 0.80 → 0.93. This explains my first quick run (0.68). |
 | Majority baseline shows AUC 0.44, not 0.50 | Pooling out-of-fold predictions mixes folds with different training NOK rates. This makes pooled AUC slightly *pessimistic*, not optimistic. |
 | GB on the ABS test day = exactly 0.50 | GB gives every ABS part the same probability (≈0): no information, not "random". |
 

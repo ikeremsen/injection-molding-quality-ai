@@ -6,22 +6,21 @@ fill times). So "waste vs rest" is mostly "waste vs acceptable" plus an easy
 regime check. This script isolates the hard, production-relevant part: two
 neighbouring classes made in the same regime.
 
-Run from `05 Code`:  python scripts/phase4_polenta_waste_vs_acceptable.py
+Run from the repository root:  python scripts/phase4_polenta_waste_vs_acceptable.py
 Writes results/tables/phase4_polenta_waste_vs_acceptable.csv
 """
 import runpy
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from imqai.loaders import RESULTS_DIR
+
 ns = runpy.run_path(str(Path(__file__).with_name("phase4_polenta.py")), run_name="lib")
 raw, FEATURES, SUBSETS, CH_COLS = ns["raw"], ns["FEATURES"], ns["SUBSETS"], ns["CH_COLS"]
 within_class_chunks, rf = ns["within_class_chunks"], ns["rf"]
-from src.loaders import RESULTS_DIR  # noqa: E402
 
 SETS = {
     "all 13": FEATURES,
@@ -39,7 +38,8 @@ for subset, mask in SUBSETS.items():
             p = np.zeros(len(y))
             for tr, te in within_class_chunks(y, 5):
                 p[te] = rf(seed).fit(d.iloc[tr][cols], y[tr]).predict_proba(d.iloc[te][cols])[:, 1]
-            rows.append(dict(subset=subset, features=name, seed=seed, n_waste=int(y.sum()), n_acceptable=int((1 - y).sum()),
+            rows.append(dict(subset=subset, features=name, seed=seed,
+                             n_waste=int(y.sum()), n_acceptable=int((1 - y).sum()),
                              roc_auc=roc_auc_score(y, p), bal_acc_05=balanced_accuracy_score(y, p >= 0.5)))
 out = pd.DataFrame(rows).groupby(["subset", "features"], sort=False).agg(
     n_waste=("n_waste", "first"), n_acceptable=("n_acceptable", "first"),

@@ -7,8 +7,6 @@ venv/
 # Raw data never goes into this repository (see README, "Getting the data")
 *.parquet
 data/
-ZIPS/
-02 Datasets/
 
 # Regenerable caches and run logs
 results/cache/
@@ -21,3 +19,11 @@ results/tables/*_log.txt
 desktop.ini
 Thumbs.db
 .DS_Store
+
+# Build / install artefacts
+*.egg-info/
+build/
+dist/
+
+# Output of scripts/make_figures_from_tables.py
+preview/

@@ -1,11 +1,12 @@
 """Loaders for the three public datasets.
 
 Every function only READS the raw files. Nothing here writes back to the raw
-data folders. All paths are relative to the data root (PROJECT_ROOT below).
+data folders. All paths are relative to the data root (DATA_ROOT below).
 
-Usage (from inside the code folder):
-    from src.loaders import load_skz, load_leon, load_polenta
+Usage (from the repository root):
+    from imqai.loaders import load_skz, load_leon, load_polenta
 """
+import os
 from pathlib import Path
 
 import numpy as np
@@ -14,24 +15,22 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-import os
-
-CODE_DIR = Path(__file__).resolve().parents[1]          # the code folder (this repository)
-# Folder that holds the raw datasets (see README, "Getting the data").
-# Default: the parent of the code folder. Override with the IMAI_DATA_ROOT environment variable.
-PROJECT_ROOT = Path(os.environ.get("IMAI_DATA_ROOT", CODE_DIR.parent))
+CODE_DIR = Path(__file__).resolve().parents[2]          # the repository root (src/imqai/ -> repo)
+# Folder that holds the raw datasets (see README, "Getting the data"):
+#   data/skz/dataset_V2.parquet (+ DataXplorer-Parameter_Names.xlsx)
+#   data/polenta/data.csv
+#   data/leon/LeonPP.csv
+# Default: <repository>/data. Override with the IMAI_DATA_ROOT environment variable.
+DATA_ROOT = Path(os.environ.get("IMAI_DATA_ROOT", CODE_DIR / "data"))
 RESULTS_DIR = CODE_DIR / "results"
 
-SKZ_DIR = PROJECT_ROOT / "ZIPS" / "k0v7s-jf859"
+SKZ_DIR = DATA_ROOT / "skz"
 SKZ_PARQUET = SKZ_DIR / "dataset_V2.parquet"
 SKZ_PARAM_NAMES = SKZ_DIR / "DataXplorer-Parameter_Names.xlsx"
 
-LEON_CSV = PROJECT_ROOT / "02 Datasets" / "LeonPP.csv"
+LEON_CSV = DATA_ROOT / "leon" / "LeonPP.csv"
 
-_POLENTA_REPO = (PROJECT_ROOT / "ZIPS"
-                 / "machine-learning-for-quality-prediction-in-plastic-injection-molding-master"
-                 / "machine-learning-for-quality-prediction-in-plastic-injection-molding-master")
-POLENTA_CSV = _POLENTA_REPO / "dataset" / "data.csv"
+POLENTA_CSV = DATA_ROOT / "polenta" / "data.csv"
 
 
 # ---------------------------------------------------------------------------
@@ -68,16 +67,6 @@ def load_skz(with_arrays: bool = True) -> pd.DataFrame:
     if not with_arrays:
         df = df.drop(columns=skz_array_columns(df))
     return df
-
-
-def skz_group_id(df: pd.DataFrame, date_col: str, exp_col: str = "MET_ExperimentNumber") -> pd.Series:
-    """Group ID = test date + experiment number.
-
-    Experiment numbers restart every test day, so the number alone would put
-    parts from different days (and materials) in the same group.
-    """
-    date = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
-    return date + "_E" + df[exp_col].astype(int).astype(str).str.zfill(2)
 
 
 # ---------------------------------------------------------------------------

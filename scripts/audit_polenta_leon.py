@@ -1,17 +1,14 @@
 """Phase 1 audit for the Polenta and León datasets. No modeling.
 
-Run from the `05 Code` folder:
+Run from the repository root:
     python scripts/audit_polenta_leon.py
 Writes text reports to results/audit/.
 """
-import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR, load_leon, load_polenta  # noqa: E402
+from imqai.loaders import RESULTS_DIR, load_leon, load_polenta
 
 OUT = RESULTS_DIR / "audit"
 OUT.mkdir(parents=True, exist_ok=True)

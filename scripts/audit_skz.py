@@ -1,6 +1,6 @@
 """Phase 1 audit for the SKZ / Fraunhofer IPA dataset. No modeling.
 
-Run from the `05 Code` folder:
+Run from the repository root:
     python scripts/audit_skz.py
 Writes:
     results/audit/audit_skz.txt            human-readable report
@@ -8,14 +8,12 @@ Writes:
     results/audit/skz_labels_by_group.csv  defect rates per day x experiment
     results/audit/skz_settings_by_group.csv SET_ values per group (check vs. PDF tables)
 """
-import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import roc_auc_score
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import (RESULTS_DIR, SKZ_FORBIDDEN_PREFIXES,  # noqa: E402
+from imqai.loaders import (RESULTS_DIR, SKZ_FORBIDDEN_PREFIXES,
                          SKZ_INPUT_PREFIXES, load_skz, skz_array_columns)
 
 OUT = RESULTS_DIR / "audit"
@@ -112,7 +110,8 @@ say(", ".join(day_only) if day_only else "(none)")
 
 # ---------------------------------------------------------------------------
 say("\n=== Array sampling check ===")
-for c in ["DXP_Inj1PrsAct", "TCE_TemperatureMainLine", "DOS_acWeight", "DRY_acTempDryair" if "DRY_acTempDryair" in df else "DRY_HT101_acTempDryair"]:
+dry_col = "DRY_acTempDryair" if "DRY_acTempDryair" in df else "DRY_HT101_acTempDryair"
+for c in ["DXP_Inj1PrsAct", "TCE_TemperatureMainLine", "DOS_acWeight", dry_col]:
     lens = df[c].map(lambda a: len(a) if a is not None else 0)
     ratio = lens / df["QUA_CycleTime"]
     say(f"{c}: length / cycle time = {ratio.median():.1f} samples per s "
@@ -128,7 +127,8 @@ say("\nall labels by day (rate):")
 say(df.groupby("day")[lbl].mean().round(3).T.to_string())
 nok_rule = (df["LBL_SinkMarks"].astype(bool) | df["LBL_Underfilled"].astype(bool)).astype(int)
 say(f"\nrows where LBL_NOK != (SinkMarks OR Underfilled): {(nok_rule != df['LBL_NOK']).sum()}")
-say(f"rows with BOTH sink marks and underfilled: {int((df.LBL_SinkMarks.astype(bool) & df.LBL_Underfilled.astype(bool)).sum())}")
+both = int((df.LBL_SinkMarks.astype(bool) & df.LBL_Underfilled.astype(bool)).sum())
+say(f"rows with BOTH sink marks and underfilled: {both}")
 grp = df.groupby(["day", "MET_ExperimentNumber"])[lbl].mean().round(2)
 grp.to_csv(OUT / "skz_labels_by_group.csv")
 nok_g = df.groupby("group")["LBL_NOK"].mean()
@@ -159,7 +159,8 @@ say(df.groupby(["day", "LBL_NOK"])["SCA_PartWeight"].mean().round(2).unstack().t
 # ---------------------------------------------------------------------------
 say("\n=== Settings per group (compare with PDF tables) ===")
 set_cols = [c for c in df.columns if c.startswith("SET_")]
-sets = df.groupby(["day", "MET_ExperimentNumber"])[set_cols].agg(lambda s: s.unique()[0] if s.nunique(dropna=False) == 1 else "VARIES")
+sets = df.groupby(["day", "MET_ExperimentNumber"])[set_cols].agg(
+    lambda s: s.unique()[0] if s.nunique(dropna=False) == 1 else "VARIES")
 sets.to_csv(OUT / "skz_settings_by_group.csv")
 say(sets.to_string())
 n_unique_settings = df[set_cols].fillna(-1).drop_duplicates().shape[0]
@@ -204,7 +205,6 @@ say("array columns whose name suggests a counter / cumulative total:")
 say("  " + ", ".join(c for c in arr_cols if any(k in c for k in ("Counter", "Total", "BatchCounter"))))
 
 # 2) Allowed scalars that almost perfectly separate NOK on their own.
-from sklearn.metrics import roc_auc_score  # noqa: E402  (only used for a quick 1-feature check)
 auc = {}
 for c in sc_allowed:
     x = df[c]
