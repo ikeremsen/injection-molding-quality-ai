@@ -21,3 +21,8 @@ results/tables/*_log.txt
 desktop.ini
 Thumbs.db
 .DS_Store
+
+# Build / install artefacts
+*.egg-info/
+build/
+dist/

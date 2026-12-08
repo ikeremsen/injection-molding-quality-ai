@@ -10,9 +10,7 @@ Writes results/tables/phase4_polenta_importance.csv, phase4_polenta_shap.csv,
 - Scores: waste vs rest -> ROC-AUC; 4 classes -> macro one-vs-rest ROC-AUC
   (smoother than accuracy, so small importance differences are visible).
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -22,10 +20,9 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import make_pipeline
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR, load_polenta  # noqa: E402
-from src.modeling import _imp  # noqa: E402
-from src.signals import POLENTA_CHANNELS  # noqa: E402
+from imqai.loaders import RESULTS_DIR, load_polenta
+from imqai.modeling import _imp
+from imqai.signals import POLENTA_CHANNELS
 
 OUT = RESULTS_DIR / "tables"
 SEEDS = [0, 1, 2]

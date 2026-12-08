@@ -19,9 +19,7 @@ Row subsets:
   cannot come from the MES (it logs 1-3 decimals) and occur mostly in the waste
   class (75 % of waste rows), so they may be synthetic or processed.
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -31,9 +29,8 @@ from sklearn.metrics import (accuracy_score, average_precision_score, balanced_a
                              confusion_matrix, roc_auc_score)
 from sklearn.model_selection import StratifiedKFold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR, load_polenta  # noqa: E402
-from src.modeling import CLASSIFIERS, SEEDS, best_threshold, make_classifier  # noqa: E402
+from imqai.loaders import RESULTS_DIR, load_polenta
+from imqai.modeling import CLASSIFIERS, SEEDS, best_threshold, make_classifier
 
 OUT = RESULTS_DIR / "tables"
 CLASS_NAMES = {1: "waste", 2: "acceptable", 3: "target", 4: "inefficient"}

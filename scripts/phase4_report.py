@@ -3,18 +3,15 @@
 Run from the repository root after phase4_skz.py and phase4_polenta.py:
     python scripts/phase4_report.py
 """
-import sys
-from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.signals import CHANNEL_INFO  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.signals import CHANNEL_INFO
+
+plt.switch_backend("Agg")  # file output only, no window
 
 TAB, FIG = RESULTS_DIR / "tables", RESULTS_DIR / "figures"
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"

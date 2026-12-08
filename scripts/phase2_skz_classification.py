@@ -6,20 +6,17 @@ Writes:
     results/tables/phase2_cls_runs.csv     one row per (target, scheme, test, features, model, seed)
     results/tables/phase2_cls_summary.csv  mean and std over seeds
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.model_selection import StratifiedGroupKFold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import (CLASSIFIERS, SEEDS, classification_metrics,  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import (CLASSIFIERS, SEEDS, classification_metrics,
                           cross_day_splits, drop_unavailable, make_classifier, tuned_threshold)
-from src.skz_features import load_skz_model_table  # noqa: E402
+from imqai.skz_features import load_skz_model_table
 
 TARGETS = ["LBL_NOK", "LBL_SinkMarks", "LBL_Underfilled"]
 CROSS_DAY_SEEDS = SEEDS[:3]   # only model randomness changes between seeds here (the split is fixed)

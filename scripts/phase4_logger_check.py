@@ -8,7 +8,6 @@ results on the same data, so these scores are mildly optimistic. The nested
 selection curves (phase4_selection_curves.png) are the unbiased version.
 """
 import runpy
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -17,12 +16,12 @@ from joblib import Parallel, delayed
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import make_pipeline
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import _imp, make_classifier
+
 ns = runpy.run_path(str(Path(__file__).with_name("phase4_skz.py")), run_name="lib")
 df, CH_COLS, CHANNELS, TARGETS = ns["df"], ns["CH_COLS"], ns["CHANNELS"], ns["TARGETS"]
 score, splits, DAY, X_ALL = ns["score"], ns["splits"], ns["DAY"], ns["X_ALL"]
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import _imp, make_classifier  # noqa: E402
 
 CHEAP = ["screw_position", "melt_pressure", "clamp_force", "mold_temperature", "plastification", "injection_speed"]
 CONFIGS = {

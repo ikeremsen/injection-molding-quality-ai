@@ -10,18 +10,17 @@ Run from the repository root:  python scripts/phase4_polenta_waste_vs_acceptable
 Writes results/tables/phase4_polenta_waste_vs_acceptable.csv
 """
 import runpy
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from imqai.loaders import RESULTS_DIR
+
 ns = runpy.run_path(str(Path(__file__).with_name("phase4_polenta.py")), run_name="lib")
 raw, FEATURES, SUBSETS, CH_COLS = ns["raw"], ns["FEATURES"], ns["SUBSETS"], ns["CH_COLS"]
 within_class_chunks, rf = ns["within_class_chunks"], ns["rf"]
-from src.loaders import RESULTS_DIR  # noqa: E402
 
 SETS = {
     "all 13": FEATURES,

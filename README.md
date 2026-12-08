@@ -309,8 +309,9 @@ These were written as working notes during the analysis:
 ```bash
 # Python 3.11+ (developed with 3.13)
 python -m venv .venv
-.venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
-pip install -r requirements.txt   # exact versions: requirements-lock.txt
+.venv\Scripts\activate                  # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements-lock.txt    # optional: the exact versions used for the results
+pip install -e ".[dev]"                 # installs the imqai package + pytest and ruff
 ```
 
 ### Getting the data
@@ -324,7 +325,7 @@ repository root (ignored by git). To keep the data elsewhere, set `IMAI_DATA_ROO
 | Dataset 2 (Polenta) | repository linked from the paper, [doi:10.3390/info13060272](https://doi.org/10.3390/info13060272) | `polenta/data.csv` |
 | Dataset 3 (León) | [Zenodo, doi:10.5281/zenodo.20309380](https://doi.org/10.5281/zenodo.20309380) (`Dataset.csv`, renamed) | `leon/LeonPP.csv` |
 
-### Scripts (run from the repository folder, in this order)
+### Scripts (run from the repository root, in this order)
 
 | Step | Script | Time |
 |---|---|---|
@@ -338,7 +339,7 @@ All random seeds are fixed, so every table and figure in `results/` can be regen
 ### Repository layout
 
 ```
-src/        loading the data, calculating values from the curves, models and testing, signal grouping
+src/imqai/  loading the data, calculating values from the curves, models and testing, signal grouping
 scripts/    one script per step; each writes to results/
 results/    technical notes (*.md), tables (csv), figures (png)
 docs/       glossary and the data collection plan for my own dataset

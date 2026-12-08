@@ -8,14 +8,12 @@ Writes:
     results/audit/skz_labels_by_group.csv  defect rates per day x experiment
     results/audit/skz_settings_by_group.csv SET_ values per group (check vs. PDF tables)
 """
-import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import roc_auc_score
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import (RESULTS_DIR, SKZ_FORBIDDEN_PREFIXES,  # noqa: E402
+from imqai.loaders import (RESULTS_DIR, SKZ_FORBIDDEN_PREFIXES,
                          SKZ_INPUT_PREFIXES, load_skz, skz_array_columns)
 
 OUT = RESULTS_DIR / "audit"
@@ -204,7 +202,6 @@ say("array columns whose name suggests a counter / cumulative total:")
 say("  " + ", ".join(c for c in arr_cols if any(k in c for k in ("Counter", "Total", "BatchCounter"))))
 
 # 2) Allowed scalars that almost perfectly separate NOK on their own.
-from sklearn.metrics import roc_auc_score  # noqa: E402  (only used for a quick 1-feature check)
 auc = {}
 for c in sc_allowed:
     x = df[c]

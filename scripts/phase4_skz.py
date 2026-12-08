@@ -21,9 +21,7 @@ removed before taking |error|. This assumes the daily level is recalibrated (for
 example with one weighed reference part), which Phase 2 showed is necessary
 anyway, and keeps the material / day level from dominating the importance.
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -34,11 +32,10 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import _imp, make_classifier, make_regressor  # noqa: E402
-from src.signals import add_previous_cycle_dosing, channel_table, skz_channel  # noqa: E402
-from src.skz_features import load_skz_model_table  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import _imp, make_classifier, make_regressor
+from imqai.signals import add_previous_cycle_dosing, channel_table, skz_channel
+from imqai.skz_features import load_skz_model_table
 
 OUT = RESULTS_DIR / "tables"
 TARGETS = {"LBL_NOK": "cls", "LBL_SinkMarks": "cls", "LBL_Underfilled": "cls", "SCA_PartWeight": "reg"}

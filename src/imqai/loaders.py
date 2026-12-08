@@ -4,7 +4,7 @@ Every function only READS the raw files. Nothing here writes back to the raw
 data folders. All paths are relative to the data root (DATA_ROOT below).
 
 Usage (from the repository root):
-    from src.loaders import load_skz, load_leon, load_polenta
+    from imqai.loaders import load_skz, load_leon, load_polenta
 """
 from pathlib import Path
 
@@ -16,7 +16,7 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 import os
 
-CODE_DIR = Path(__file__).resolve().parents[1]          # the repository root
+CODE_DIR = Path(__file__).resolve().parents[2]          # the repository root (src/imqai/ -> repo)
 # Folder that holds the raw datasets (see README, "Getting the data"):
 #   data/skz/dataset_V2.parquet (+ DataXplorer-Parameter_Names.xlsx)
 #   data/polenta/data.csv

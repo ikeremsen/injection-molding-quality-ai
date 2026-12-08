@@ -10,20 +10,17 @@ overall R^2 looks great without saying anything about process control. R^2
 computed inside each day measures what matters: telling good and bad settings
 apart for the same material.
 """
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.model_selection import GroupKFold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.loaders import RESULTS_DIR  # noqa: E402
-from src.modeling import (REGRESSORS, SEEDS, cross_day_splits, drop_unavailable,  # noqa: E402
+from imqai.loaders import RESULTS_DIR
+from imqai.modeling import (REGRESSORS, SEEDS, cross_day_splits, drop_unavailable,
                           make_regressor, regression_metrics)
-from src.skz_features import load_skz_model_table  # noqa: E402
+from imqai.skz_features import load_skz_model_table
 
 TARGET = "SCA_PartWeight"
 CROSS_DAY_SEEDS = SEEDS[:3]

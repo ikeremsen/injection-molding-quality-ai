@@ -6,7 +6,7 @@ Raw outputs: `audit_skz.txt`, `audit_polenta_leon.txt`, `skz_columns.csv`,
 
 ## Phase 0: setup
 - `requirements.txt` holds the packages, `requirements-lock.txt` the exact versions.
-- Layout: `src/` (shared code: `loaders.py`), `scripts/` (one script per step), `results/{audit,figures,tables}`.
+- Layout: `src/imqai/` (shared code: `loaders.py`), `scripts/` (one script per step), `results/{audit,figures,tables}`.
 - Loaders: `load_skz(with_arrays=True/False)`, `load_leon()`, `load_polenta()` (semicolon CSV, row order kept).
 
 ---
