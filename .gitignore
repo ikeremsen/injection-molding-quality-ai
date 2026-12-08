@@ -24,3 +24,6 @@ Thumbs.db
 *.egg-info/
 build/
 dist/
+
+# Output of scripts/make_figures_from_tables.py
+preview/

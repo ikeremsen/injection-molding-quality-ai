@@ -3,6 +3,8 @@
 Run from the repository root after phase4_skz.py and phase4_polenta.py:
     python scripts/phase4_report.py
 """
+import os
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -13,7 +15,13 @@ from imqai.signals import CHANNEL_INFO
 
 plt.switch_backend("Agg")  # file output only, no window
 
-TAB, FIG = RESULTS_DIR / "tables", RESULTS_DIR / "figures"
+TAB = RESULTS_DIR / "tables"          # inputs: the result tables
+# Outputs go to results/ by default. IMQAI_REPORT_DIR sends figures and the markdown
+# summary to another folder instead (used by make_figures_from_tables.py).
+_OUT = Path(os.environ["IMQAI_REPORT_DIR"]) if os.environ.get("IMQAI_REPORT_DIR") else None
+FIG = _OUT or RESULTS_DIR / "figures"
+MD_OUT = _OUT or TAB
+FIG.mkdir(parents=True, exist_ok=True)
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                      "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb",
@@ -168,5 +176,5 @@ if __name__ == "__main__":
         top = d.groupby(["feature", "channel"]).mean_abs_shap.mean().sort_values(ascending=False).head(15).reset_index()
         lines.append(f"\n## Top SHAP features: {title}\n")
         lines.append(md(top))
-    (TAB / "phase4_tables.md").write_text("\n".join(lines), encoding="utf-8")
-    print("written", TAB / "phase4_tables.md")
+    (MD_OUT / "phase4_tables.md").write_text("\n".join(lines), encoding="utf-8")
+    print("written", MD_OUT / "phase4_tables.md")

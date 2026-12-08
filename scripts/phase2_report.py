@@ -3,6 +3,8 @@
 Run from the repository root after phase2_skz_classification.py and phase2_skz_regression.py:
     python scripts/phase2_report.py
 """
+import os
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -12,7 +14,12 @@ from imqai.loaders import RESULTS_DIR
 
 plt.switch_backend("Agg")  # file output only, no window
 
-TAB, FIG = RESULTS_DIR / "tables", RESULTS_DIR / "figures"
+TAB = RESULTS_DIR / "tables"          # inputs: the result tables
+# Outputs go to results/ by default. IMQAI_REPORT_DIR sends figures and the markdown
+# summary to another folder instead (used by make_figures_from_tables.py).
+_OUT = Path(os.environ["IMQAI_REPORT_DIR"]) if os.environ.get("IMQAI_REPORT_DIR") else None
+FIG = _OUT or RESULTS_DIR / "figures"
+MD_OUT = _OUT or TAB
 FIG.mkdir(parents=True, exist_ok=True)
 
 LADDER = ["L1_settings", "L2_cycle", "L3_tc_env", "L3_clean", "L4_curves"]
@@ -156,5 +163,5 @@ if __name__ == "__main__":
         fig.savefig(FIG / "phase2_partweight_mae_ladder.png", dpi=150)
         plt.close(fig)
 
-    (TAB / "phase2_tables.md").write_text("\n".join(lines), encoding="utf-8")
-    print("written", TAB / "phase2_tables.md")
+    (MD_OUT / "phase2_tables.md").write_text("\n".join(lines), encoding="utf-8")
+    print("written", MD_OUT / "phase2_tables.md")

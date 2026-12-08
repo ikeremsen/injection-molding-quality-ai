@@ -3,6 +3,8 @@
 Run from the repository root:  python scripts/phase3_report.py
 """
 import ast
+import os
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -12,7 +14,13 @@ from imqai.loaders import RESULTS_DIR
 
 plt.switch_backend("Agg")  # file output only, no window
 
-TAB, FIG = RESULTS_DIR / "tables", RESULTS_DIR / "figures"
+TAB = RESULTS_DIR / "tables"          # inputs: the result tables
+# Outputs go to results/ by default. IMQAI_REPORT_DIR sends figures and the markdown
+# summary to another folder instead (used by make_figures_from_tables.py).
+_OUT = Path(os.environ["IMQAI_REPORT_DIR"]) if os.environ.get("IMQAI_REPORT_DIR") else None
+FIG = _OUT or RESULTS_DIR / "figures"
+MD_OUT = _OUT or TAB
+FIG.mkdir(parents=True, exist_ok=True)
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 STYLE = {"logreg": ("#2a78d6", "o", "logistic regression"), "rf": ("#eb6834", "s", "random forest"),
          "gb": ("#1baf7a", "^", "gradient boosting"), "stump": ("#8a8984", "D", "single-feature threshold"),
@@ -105,5 +113,5 @@ if __name__ == "__main__":
         out["majority rate"] = sub["majority_rate"].round(3)
         lines.append(f"\n## {task}\n")
         lines.append(md(out))
-    (TAB / "phase3_tables.md").write_text("\n".join(lines), encoding="utf-8")
-    print("written", TAB / "phase3_tables.md")
+    (MD_OUT / "phase3_tables.md").write_text("\n".join(lines), encoding="utf-8")
+    print("written", MD_OUT / "phase3_tables.md")

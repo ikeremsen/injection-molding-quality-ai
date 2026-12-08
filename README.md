@@ -314,6 +314,14 @@ pip install -r requirements-lock.txt    # optional: the exact versions used for 
 pip install -e ".[dev]"                 # installs the imqai package + pytest and ruff
 ```
 
+### Quick look without the data (under a minute)
+
+```bash
+python scripts/make_figures_from_tables.py   # rebuilds the report figures from results/tables into preview/
+pytest                                       # tests on synthetic data: no-leak splits, threshold tuning, curve features
+ruff check .
+```
+
 ### Getting the data
 
 The raw data is **not** in this repository (licences and size). Download it and place it in a `data/` folder in the
