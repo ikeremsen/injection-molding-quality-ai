@@ -4,8 +4,7 @@ Run from the repository root (after `pip install -e .`):
     python scripts/make_figures_from_tables.py            # writes to preview/
     python scripts/make_figures_from_tables.py some/dir   # or to another folder
 
-It reruns the plotting parts of phase2_report.py, phase3_report.py and
-phase4_report.py (no model fitting), but writes the figures and markdown
+It reruns the plotting parts of the phase 2-5 report scripts (no model fitting), but writes the figures and markdown
 summaries to a separate folder, so results/ is never overwritten. The output
 should match results/figures/ (it does on the machine the results were made on).
 Takes well under a minute.
@@ -17,7 +16,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-REPORTS = ["phase2_report.py", "phase3_report.py", "phase4_report.py"]
+REPORTS = ["phase2_report.py", "phase3_report.py", "phase4_report.py", "phase5_report.py"]
 
 
 def main(out_dir: Path) -> None:
