@@ -315,14 +315,14 @@ pip install -r requirements.txt   # exact versions: requirements-lock.txt
 
 ### Getting the data
 
-The raw data is **not** in this repository (licences and size). Download it yourself and set `IMAI_DATA_ROOT` to the
-folder that contains it (default: the folder one level above this repository):
+The raw data is **not** in this repository (licences and size). Download it and place it in a `data/` folder in the
+repository root (ignored by git). To keep the data elsewhere, set `IMAI_DATA_ROOT` to a folder with the same layout.
 
-| Dataset | Source | Expected path under `IMAI_DATA_ROOT` |
+| Dataset | Source | Path under `data/` (or `IMAI_DATA_ROOT`) |
 |---|---|---|
-| Main dataset (SKZ), version 2 | B2SHARE (EUDAT), record `k0v7s-jf859` | `ZIPS/k0v7s-jf859/dataset_V2.parquet` |
-| Dataset 2 (Polenta) | repository linked from the paper, [doi:10.3390/info13060272](https://doi.org/10.3390/info13060272) | `ZIPS/machine-learning-for-quality-prediction-in-plastic-injection-molding-master/machine-learning-for-quality-prediction-in-plastic-injection-molding-master/dataset/data.csv` |
-| Dataset 3 (León) | [Zenodo, doi:10.5281/zenodo.20309380](https://doi.org/10.5281/zenodo.20309380) (`Dataset.csv`, renamed) | `02 Datasets/LeonPP.csv` |
+| Main dataset (SKZ), version 2 | B2SHARE (EUDAT), record `k0v7s-jf859` | `skz/dataset_V2.parquet` (+ `skz/DataXplorer-Parameter_Names.xlsx`) |
+| Dataset 2 (Polenta) | repository linked from the paper, [doi:10.3390/info13060272](https://doi.org/10.3390/info13060272) | `polenta/data.csv` |
+| Dataset 3 (León) | [Zenodo, doi:10.5281/zenodo.20309380](https://doi.org/10.5281/zenodo.20309380) (`Dataset.csv`, renamed) | `leon/LeonPP.csv` |
 
 ### Scripts (run from the repository folder, in this order)
 

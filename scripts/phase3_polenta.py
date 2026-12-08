@@ -1,6 +1,6 @@
 """Phase 3: production check on the Polenta lens data. Models x feature sets x row subsets x CV schemes.
 
-Run from `05 Code`:
+Run from the repository root:
     python scripts/phase3_polenta.py
 Writes results/tables/phase3_runs.csv, phase3_summary.csv, phase3_confusion.csv.
 

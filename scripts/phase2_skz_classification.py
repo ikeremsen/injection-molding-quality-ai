@@ -1,6 +1,6 @@
 """Phase 2a: SKZ defect classification. Feature ladder x models x validation schemes.
 
-Run from `05 Code`:
+Run from the repository root:
     python scripts/phase2_skz_classification.py
 Writes:
     results/tables/phase2_cls_runs.csv     one row per (target, scheme, test, features, model, seed)

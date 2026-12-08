@@ -1,6 +1,6 @@
 """Phase 4d: score candidate logger configurations on SKZ (grouped CV).
 
-Run from `05 Code`:  python scripts/phase4_logger_check.py
+Run from the repository root:  python scripts/phase4_logger_check.py
 Writes results/tables/phase4_logger_check.csv
 
 Caveat: the candidate sets were proposed after looking at the Phase 4 selection

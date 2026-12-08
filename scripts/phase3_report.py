@@ -1,6 +1,6 @@
 """Phase 3 figures and markdown tables from results/tables/phase3_*.csv (no model fitting).
 
-Run from `05 Code`:  python scripts/phase3_report.py
+Run from the repository root:  python scripts/phase3_report.py
 """
 import ast
 import sys

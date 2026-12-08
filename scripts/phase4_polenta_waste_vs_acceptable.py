@@ -6,7 +6,7 @@ fill times). So "waste vs rest" is mostly "waste vs acceptable" plus an easy
 regime check. This script isolates the hard, production-relevant part: two
 neighbouring classes made in the same regime.
 
-Run from `05 Code`:  python scripts/phase4_polenta_waste_vs_acceptable.py
+Run from the repository root:  python scripts/phase4_polenta_waste_vs_acceptable.py
 Writes results/tables/phase4_polenta_waste_vs_acceptable.csv
 """
 import runpy

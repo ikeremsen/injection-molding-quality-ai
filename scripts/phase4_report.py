@@ -1,6 +1,6 @@
 """Phase 4 figures and tables (no model fitting).
 
-Run from `05 Code` after phase4_skz.py and phase4_polenta.py:
+Run from the repository root after phase4_skz.py and phase4_polenta.py:
     python scripts/phase4_report.py
 """
 import sys

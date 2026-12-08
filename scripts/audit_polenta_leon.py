@@ -1,6 +1,6 @@
 """Phase 1 audit for the Polenta and León datasets. No modeling.
 
-Run from the `05 Code` folder:
+Run from the repository root:
     python scripts/audit_polenta_leon.py
 Writes text reports to results/audit/.
 """

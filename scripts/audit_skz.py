@@ -1,6 +1,6 @@
 """Phase 1 audit for the SKZ / Fraunhofer IPA dataset. No modeling.
 
-Run from the `05 Code` folder:
+Run from the repository root:
     python scripts/audit_skz.py
 Writes:
     results/audit/audit_skz.txt            human-readable report

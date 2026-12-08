@@ -1,9 +1,9 @@
 """Loaders for the three public datasets.
 
 Every function only READS the raw files. Nothing here writes back to the raw
-data folders. All paths are relative to the data root (PROJECT_ROOT below).
+data folders. All paths are relative to the data root (DATA_ROOT below).
 
-Usage (from inside the code folder):
+Usage (from the repository root):
     from src.loaders import load_skz, load_leon, load_polenta
 """
 from pathlib import Path
@@ -16,22 +16,22 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 import os
 
-CODE_DIR = Path(__file__).resolve().parents[1]          # the code folder (this repository)
-# Folder that holds the raw datasets (see README, "Getting the data").
-# Default: the parent of the code folder. Override with the IMAI_DATA_ROOT environment variable.
-PROJECT_ROOT = Path(os.environ.get("IMAI_DATA_ROOT", CODE_DIR.parent))
+CODE_DIR = Path(__file__).resolve().parents[1]          # the repository root
+# Folder that holds the raw datasets (see README, "Getting the data"):
+#   data/skz/dataset_V2.parquet (+ DataXplorer-Parameter_Names.xlsx)
+#   data/polenta/data.csv
+#   data/leon/LeonPP.csv
+# Default: <repository>/data. Override with the IMAI_DATA_ROOT environment variable.
+DATA_ROOT = Path(os.environ.get("IMAI_DATA_ROOT", CODE_DIR / "data"))
 RESULTS_DIR = CODE_DIR / "results"
 
-SKZ_DIR = PROJECT_ROOT / "ZIPS" / "k0v7s-jf859"
+SKZ_DIR = DATA_ROOT / "skz"
 SKZ_PARQUET = SKZ_DIR / "dataset_V2.parquet"
 SKZ_PARAM_NAMES = SKZ_DIR / "DataXplorer-Parameter_Names.xlsx"
 
-LEON_CSV = PROJECT_ROOT / "02 Datasets" / "LeonPP.csv"
+LEON_CSV = DATA_ROOT / "leon" / "LeonPP.csv"
 
-_POLENTA_REPO = (PROJECT_ROOT / "ZIPS"
-                 / "machine-learning-for-quality-prediction-in-plastic-injection-molding-master"
-                 / "machine-learning-for-quality-prediction-in-plastic-injection-molding-master")
-POLENTA_CSV = _POLENTA_REPO / "dataset" / "data.csv"
+POLENTA_CSV = DATA_ROOT / "polenta" / "data.csv"
 
 
 # ---------------------------------------------------------------------------

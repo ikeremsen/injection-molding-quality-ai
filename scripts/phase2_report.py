@@ -1,6 +1,6 @@
 """Phase 2 figures and markdown tables from the result CSVs (no model fitting here).
 
-Run from `05 Code` after phase2_skz_classification.py and phase2_skz_regression.py:
+Run from the repository root after phase2_skz_classification.py and phase2_skz_regression.py:
     python scripts/phase2_report.py
 """
 import sys

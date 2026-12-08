@@ -1,6 +1,6 @@
 """Phase 4a: which SKZ signals matter? Importance per channel, under grouped CV.
 
-Run from `05 Code`:   python scripts/phase4_skz.py
+Run from the repository root:   python scripts/phase4_skz.py
 Writes results/tables/phase4_skz_importance.csv, phase4_skz_shap_features.csv,
        phase4_skz_selection.csv
 

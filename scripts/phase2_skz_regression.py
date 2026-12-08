@@ -1,6 +1,6 @@
 """Phase 2b: SKZ part-weight regression (SCA_PartWeight). Feature ladder x models x validation.
 
-Run from `05 Code`:
+Run from the repository root:
     python scripts/phase2_skz_regression.py
 Writes results/tables/phase2_reg_runs.csv and phase2_reg_summary.csv.
 

@@ -1,6 +1,6 @@
 """Phase 4b: which Polenta signals matter? Same three views as phase4_skz.py.
 
-Run from `05 Code`:   python scripts/phase4_polenta.py
+Run from the repository root:   python scripts/phase4_polenta.py
 Writes results/tables/phase4_polenta_importance.csv, phase4_polenta_shap.csv,
        phase4_polenta_selection_steps.csv, phase4_polenta_selection_scores.csv
 
