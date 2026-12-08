@@ -5,14 +5,13 @@ Raw outputs: `audit_skz.txt`, `audit_polenta_leon.txt`, `skz_columns.csv`,
 `skz_labels_by_group.csv`, `skz_settings_by_group.csv`.
 
 ## Phase 0: setup
-- Python 3.13.9 venv at `%USERPROFILE%\.venvs\injection-molding-ai` (kept **outside OneDrive** so that
-  OneDrive does not sync ~10k package files). `requirements.txt` holds the packages, `requirements-lock.txt` the exact versions.
+- `requirements.txt` holds the packages, `requirements-lock.txt` the exact versions.
 - Layout: `src/` (shared code: `loaders.py`), `scripts/` (one script per step), `results/{audit,figures,tables}`.
 - Loaders: `load_skz(with_arrays=True/False)`, `load_leon()`, `load_polenta()` (semicolon CSV, row order kept).
 
 ---
 
-## A) Main dataset (SKZ): matches and mismatches against the brief
+## A) Main dataset (SKZ): matches and mismatches against my plan's dataset description
 
 **Matches:** 564 rows, 364 columns, 143 array columns, 47 groups (17 + 17 + 13), 3 days / materials as described,
 NOK = SinkMarks OR Underfilled (0 exceptions), 155 NOK, day rates 46.6 / 23.5 / 7.7 %, no E77 columns,
@@ -29,7 +28,7 @@ continuous block of time.
    - March 2022 has only **1 NOK group** (A20, underfilled) and **0 sink-mark groups**.
      Leave-one-day-out with March as the test day rests on one group, and for SinkMarks it is undefined (no positives).
    - Underfilled exists only on Dec-7 PP (4 groups) and March (1 group). ABS has none, so train-PP/test-ABS on Underfilled is undefined.
-3. **Two prefixes are not in the brief: DOS (dosing, 21 array cols) and DRY (dryer, 31 array cols).** 28 of them are
+3. **Two prefixes are not in my plan's dataset description: DOS (dosing, 21 array cols) and DRY (dryer, 31 array cols).** 28 of them are
    constant. DOS arrays exist only in Dec, DRY_ac* only in March. Several are counters / running totals
    (`DOS_acBatchCounter`, `*_TotalWeight`), which encode run order. They mostly identify the day.
 4. **SET_ columns contain recording errors** (the measured actual values agree with the PDF, the SET_ values do not):
@@ -95,6 +94,6 @@ continuous block of time.
   The preliminary "block CV 0.905" therefore cannot have used purely contiguous blocks of this order.
 - **Possible synthetic or processed rows:** values with more than 4 decimals (e.g. 919.4097910069526) cannot come from the MES, which logs 1–3 decimals.
   **75 % of waste rows** contain at least one such value, compared with 5 % / 9 % / 0.3 % in the other classes. This looks like oversampling or interpolation of the waste class,
-  or a different processing step. It could let a model separate "waste" by artefacts. I could not confirm this from the paper (the MDPI site blocks automated reading).
+  or a different processing step. It could let a model separate "waste" by artefacts. Not yet checked against the paper's data-preparation section.
 - Inside each class the slow machine states (mold temperature, cycle time) jump at a few places, which may be day boundaries. So the order inside a class may be chronological, but this is not proven.
 - "Melt temperature" ranges from 82 to 155 °C, too low for a real melt temperature of a lens material. It is probably a sensor at another location; noted for interpretation.

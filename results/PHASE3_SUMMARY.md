@@ -10,7 +10,7 @@ Scripts: `scripts/phase3_polenta.py` (≈12 min), `scripts/phase3_report.py`. Ta
 - **Row subsets:** all rows, and **clean rows** (1122) without any value that has more than 4 decimals (the MES logs 1–3).
   Removing them leaves only **93 of 370 waste rows**.
 - **Feature sets:** all 13, and **basic 6** = temperatures, times and shot volume only (no pressure, force or torque channels). The basic set asks a hardware question: are pressure sensors needed?
-  Note: your earlier "6 simple features" may have been a different six, so the numbers are not directly comparable.
+  Note: the "6 simple features" in my first quick run may have been a different six, so the numbers are not directly comparable.
 - **Models:** majority, single-feature threshold, logistic regression, random forest, gradient boosting; 5 seeds.
   For waste-vs-rest the threshold is tuned by an inner chunk-CV on the training rows; the plain 0.5 cut is reported as a second, untuned reference.
 
@@ -32,7 +32,7 @@ Scripts: `scripts/phase3_polenta.py` (≈12 min), `scripts/phase3_report.py`. Ta
 (balanced accuracy; accuracy is almost the same here, e.g. RF all 13 = 0.942; std over seeds ≤ 0.003)
 
 - **Every mistake is between neighbouring classes** (waste↔acceptable, target↔inefficient), never two classes apart (confusion figure).
-  The model has learned the ordered quality scale, which is what you'd expect from a continuous U₀ cut into bins.
+  The model has learned the ordered quality scale, as expected from a continuous U₀ cut into bins.
 - **Random forest and gradient boosting clearly beat logistic regression here (0.94 vs 0.86)**, the opposite of the Main dataset (SKZ). With 1451 real production rows instead of 47 settings, the flexible models have enough data.
 - **Pressure/force/torque channels matter:** dropping them costs 0.03 (all rows) to 0.07 (clean rows) in balanced accuracy.
 - Chunks vs random rows gives almost the same *average* (0.94 vs 0.94), but the folds vary more under chunks: the worst fold is 0.85 vs 0.93.
@@ -57,9 +57,9 @@ Scripts: `scripts/phase3_polenta.py` (≈12 min), `scripts/phase3_report.py`. Ta
 - With them removed, waste recall (4-class, RF) drops from **0.95 to 0.80**, and the waste PR-AUC drops from 0.97 to 0.66 (partly because the base rate falls from 26 % to 8 %).
 - So the long-decimal waste rows are **easier** to recognise than the real-looking ones. That fits interpolated or synthetic points that sit between existing waste rows.
 - **My reading:** the "all rows" numbers are optimistic for waste. The honest production estimate for waste detection is the **clean-rows** one: ROC-AUC ≈ 0.96 and balanced accuracy ≈ 0.84–0.88 with all 13 signals.
-  This can't be confirmed without the paper's data-preparation section (MDPI blocked automated reading). If you can download the PDF, I can check it.
+  Not yet checked against the paper's data-preparation section.
 
-## 4. Comparison with your earlier quick runs
+## 4. Comparison with my first quick runs
 | Earlier (untuned, scheme unclear) | Now (within-class chunks) |
 |---|---|
 | all 13, 4-class accuracy 0.905 | RF 0.942 (all rows), 0.928 (clean rows) |

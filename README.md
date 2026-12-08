@@ -298,7 +298,7 @@ I would be very grateful for your view (open an issue on this repository, or jus
 
 ## Technical notes (for specialists)
 
-These were written as working notes during the analysis ("you" in them means me, the project owner):
+These were written as working notes during the analysis:
 [Phase 1 – data check](results/audit/PHASE1_SUMMARY.md) · [Phase 2 – OK/bad and weight prediction](results/PHASE2_SUMMARY.md) ·
 [Phase 3 – production check](results/PHASE3_SUMMARY.md) · [Phase 4 – which signals matter](results/PHASE4_SUMMARY.md).
 
