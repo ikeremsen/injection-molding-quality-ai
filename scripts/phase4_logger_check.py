@@ -41,7 +41,8 @@ def cols_for(channels, curves):
 def model(kind, seed):
     if kind == "cls":
         return make_classifier("logreg", seed)
-    return make_pipeline(_imp(), RandomForestRegressor(n_estimators=200, min_samples_leaf=3, n_jobs=1, random_state=seed))
+    return make_pipeline(_imp(), RandomForestRegressor(n_estimators=200, min_samples_leaf=3, n_jobs=1,
+                                                       random_state=seed))
 
 
 def job(target, cfg, seed):

@@ -45,7 +45,7 @@ if __name__ == "__main__":
               ("waste_vs_rest", "roc_auc", "waste vs rest: ROC-AUC")]
     fig, axes = plt.subplots(2, 2, figsize=(11, 6.5), sharex=True)
     x = np.arange(len(CONDS))
-    offs = dict(zip(STYLE, np.linspace(-0.24, 0.24, len(STYLE))))
+    offs = dict(zip(STYLE, np.linspace(-0.24, 0.24, len(STYLE)), strict=True))
     for i, (task, metric, title) in enumerate(panels):
         for j, fs in enumerate(["all_13", "basic_6"]):
             ax = axes[i, j]
@@ -58,7 +58,8 @@ if __name__ == "__main__":
             ax.text(2.5, 0.27, "optimistic reference only", ha="center", fontsize=7, color=MUTED)
             ax.set_ylim(0.25, 1.02)
             ax.grid(axis="y", color=GRID)
-            ax.set_title(f"{title} — {'all 13 features' if fs == 'all_13' else '6 basic features (no pressure/force/torque)'}",
+            fs_label = 'all 13 features' if fs == 'all_13' else '6 basic features (no pressure/force/torque)'
+            ax.set_title(f"{title} — {fs_label}",
                          fontsize=8.5, color=INK)
             ax.set_xticks(x, COND_LABEL, fontsize=7.5)
     axes[0, 0].legend(fontsize=7, frameon=False, loc="lower left")
@@ -71,7 +72,7 @@ if __name__ == "__main__":
     cm = pd.read_csv(TAB / "phase3_confusion.csv")
     names = ["waste", "acceptable", "target", "inefficient"]
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
-    for ax, subset in zip(axes, ["all rows", "clean rows"]):
+    for ax, subset in zip(axes, ["all rows", "clean rows"], strict=True):
         r = cm[(cm.task == "4_class") & (cm.features == "all_13") & (cm.subset == subset)
                & (cm.scheme == "within-class chunks") & (cm.model == "rf") & (cm.seed == 0)].iloc[0]
         m = np.array(ast.literal_eval(r.cm), float)
@@ -98,7 +99,7 @@ if __name__ == "__main__":
         sub = s[s.task == task].copy()
         out = sub[["features", "subset", "scheme", "model"]].copy()
         for c in cols:
-            out[c] = [pm(a, b) for a, b in zip(sub[f"{c}_mean"], sub.get(f"{c}_std_seeds", np.nan))] \
+            out[c] = [pm(a, b) for a, b in zip(sub[f"{c}_mean"], sub.get(f"{c}_std_seeds", np.nan), strict=True)] \
                 if f"{c}_std_seeds" in sub else sub[f"{c}_mean"].round(3)
         out["min balanced acc. over folds"] = sub["fold_bacc_min_mean"].round(3)
         out["majority rate"] = sub["majority_rate"].round(3)

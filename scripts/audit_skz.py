@@ -110,7 +110,8 @@ say(", ".join(day_only) if day_only else "(none)")
 
 # ---------------------------------------------------------------------------
 say("\n=== Array sampling check ===")
-for c in ["DXP_Inj1PrsAct", "TCE_TemperatureMainLine", "DOS_acWeight", "DRY_acTempDryair" if "DRY_acTempDryair" in df else "DRY_HT101_acTempDryair"]:
+dry_col = "DRY_acTempDryair" if "DRY_acTempDryair" in df else "DRY_HT101_acTempDryair"
+for c in ["DXP_Inj1PrsAct", "TCE_TemperatureMainLine", "DOS_acWeight", dry_col]:
     lens = df[c].map(lambda a: len(a) if a is not None else 0)
     ratio = lens / df["QUA_CycleTime"]
     say(f"{c}: length / cycle time = {ratio.median():.1f} samples per s "
@@ -126,7 +127,8 @@ say("\nall labels by day (rate):")
 say(df.groupby("day")[lbl].mean().round(3).T.to_string())
 nok_rule = (df["LBL_SinkMarks"].astype(bool) | df["LBL_Underfilled"].astype(bool)).astype(int)
 say(f"\nrows where LBL_NOK != (SinkMarks OR Underfilled): {(nok_rule != df['LBL_NOK']).sum()}")
-say(f"rows with BOTH sink marks and underfilled: {int((df.LBL_SinkMarks.astype(bool) & df.LBL_Underfilled.astype(bool)).sum())}")
+both = int((df.LBL_SinkMarks.astype(bool) & df.LBL_Underfilled.astype(bool)).sum())
+say(f"rows with BOTH sink marks and underfilled: {both}")
 grp = df.groupby(["day", "MET_ExperimentNumber"])[lbl].mean().round(2)
 grp.to_csv(OUT / "skz_labels_by_group.csv")
 nok_g = df.groupby("group")["LBL_NOK"].mean()
@@ -157,7 +159,8 @@ say(df.groupby(["day", "LBL_NOK"])["SCA_PartWeight"].mean().round(2).unstack().t
 # ---------------------------------------------------------------------------
 say("\n=== Settings per group (compare with PDF tables) ===")
 set_cols = [c for c in df.columns if c.startswith("SET_")]
-sets = df.groupby(["day", "MET_ExperimentNumber"])[set_cols].agg(lambda s: s.unique()[0] if s.nunique(dropna=False) == 1 else "VARIES")
+sets = df.groupby(["day", "MET_ExperimentNumber"])[set_cols].agg(
+    lambda s: s.unique()[0] if s.nunique(dropna=False) == 1 else "VARIES")
 sets.to_csv(OUT / "skz_settings_by_group.csv")
 say(sets.to_string())
 n_unique_settings = df[set_cols].fillna(-1).drop_duplicates().shape[0]

@@ -7,8 +7,6 @@ venv/
 # Raw data never goes into this repository (see README, "Getting the data")
 *.parquet
 data/
-ZIPS/
-02 Datasets/
 
 # Regenerable caches and run logs
 results/cache/

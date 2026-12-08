@@ -6,6 +6,7 @@ data folders. All paths are relative to the data root (DATA_ROOT below).
 Usage (from the repository root):
     from imqai.loaders import load_skz, load_leon, load_polenta
 """
+import os
 from pathlib import Path
 
 import numpy as np
@@ -14,8 +15,6 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-import os
-
 CODE_DIR = Path(__file__).resolve().parents[2]          # the repository root (src/imqai/ -> repo)
 # Folder that holds the raw datasets (see README, "Getting the data"):
 #   data/skz/dataset_V2.parquet (+ DataXplorer-Parameter_Names.xlsx)
@@ -68,16 +67,6 @@ def load_skz(with_arrays: bool = True) -> pd.DataFrame:
     if not with_arrays:
         df = df.drop(columns=skz_array_columns(df))
     return df
-
-
-def skz_group_id(df: pd.DataFrame, date_col: str, exp_col: str = "MET_ExperimentNumber") -> pd.Series:
-    """Group ID = test date + experiment number.
-
-    Experiment numbers restart every test day, so the number alone would put
-    parts from different days (and materials) in the same group.
-    """
-    date = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
-    return date + "_E" + df[exp_col].astype(int).astype(str).str.zfill(2)
 
 
 # ---------------------------------------------------------------------------

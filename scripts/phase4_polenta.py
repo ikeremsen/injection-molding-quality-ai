@@ -80,7 +80,7 @@ def importance_job(task, subset, seed):
         Xte = X.iloc[te]
         base = score(task, y[te], m.predict_proba(Xte))
 
-        def drop(cols):
+        def drop(cols, Xte=Xte, base=base, te=te, m=m):
             out = []
             for _ in range(N_REPEATS):
                 Xp = Xte.copy()
@@ -111,7 +111,7 @@ def selection_job(task, subset, seed, max_k=5):
     for fold, (tr, te) in enumerate(within_class_chunks(y, 5)):
         Xtr, ytr = X.iloc[tr].reset_index(drop=True), y[tr]
 
-        def inner(cols):
+        def inner(cols, Xtr=Xtr, ytr=ytr):
             p = np.zeros((len(ytr), n_cls))
             for a, b in within_class_chunks(ytr, 3):
                 p[b] = rf(seed, 100).fit(Xtr.iloc[a][cols], ytr[a]).predict_proba(Xtr.iloc[b][cols])
@@ -136,8 +136,8 @@ if __name__ == "__main__":
     imp_tasks = [delayed(importance_job)(t, s, seed) for t, s in combos for seed in SEEDS]
     sel_tasks = [delayed(selection_job)(t, s, seed) for t, s in combos for seed in SEEDS]
     res = Parallel(n_jobs=-1, verbose=5)(imp_tasks + sel_tasks)
-    imp, shp = zip(*res[:len(imp_tasks)])
-    sel, summ = zip(*res[len(imp_tasks):])
+    imp, shp = zip(*res[:len(imp_tasks)], strict=True)
+    sel, summ = zip(*res[len(imp_tasks):], strict=True)
     pd.concat(imp).to_csv(OUT / "phase4_polenta_importance.csv", index=False)
     pd.concat(shp).assign(channel=lambda d: d.feature.map(POLENTA_CHANNELS)).to_csv(
         OUT / "phase4_polenta_shap.csv", index=False)

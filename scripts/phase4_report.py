@@ -54,7 +54,8 @@ if __name__ == "__main__":
 
     freq = pd.DataFrame({
         **{t: top3_share(sk_steps, "target", t, lambda s: s.variant == "measured signals only") for t in SKZ_T},
-        **{t: top3_share(po_steps, "task", t, lambda s: s.subset == "clean rows") for t in ["waste_vs_rest", "4_class"]},
+        **{t: top3_share(po_steps, "task", t, lambda s: s.subset == "clean rows")
+           for t in ["waste_vs_rest", "4_class"]},
     })
     first = pd.DataFrame({
         **{t: sk_steps[(sk_steps.target == t) & (sk_steps.variant == "measured signals only") & (sk_steps.k == 1)]
@@ -92,7 +93,7 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(1, 6, figsize=(15, 3.4))
     panels = [("skz", t) for t in SKZ_T] + [("po", t) for t in ["waste_vs_rest", "4_class"]]
     curve_rows = []
-    for ax, (src, t) in zip(axes, panels):
+    for ax, (src, t) in zip(axes, panels, strict=True):
         if src == "skz":
             sub = sk_scores[sk_scores.target == t]
             variants = [("with setpoints", "#8a8984", "--"), ("measured signals only", "#2a78d6", "-")]
@@ -135,22 +136,27 @@ if __name__ == "__main__":
         lambda s: s / s.sum()).unstack(["target", "model"])
     lines.append("\n## SKZ SHAP share per channel (sum of mean |SHAP| of its features / total)\n")
     lines.append(md(sh.reindex(CH_ORDER).reset_index()))
-    pp = po_imp[po_imp.level == "channel"].groupby(["task", "subset", "name"]).perm_drop.mean().unstack(["task", "subset"])
+    pp = (po_imp[po_imp.level == "channel"].groupby(["task", "subset", "name"]).perm_drop.mean()
+          .unstack(["task", "subset"]))
     lines.append("\n## Polenta channel permutation importance (AUC drop)\n")
     lines.append(md(pp.reset_index()))
-    pf = po_imp[po_imp.level == "feature"].groupby(["task", "subset", "name"]).perm_drop.mean().unstack(["task", "subset"])
+    pf = (po_imp[po_imp.level == "feature"].groupby(["task", "subset", "name"]).perm_drop.mean()
+          .unstack(["task", "subset"]))
     lines.append("\n## Polenta feature permutation importance (AUC drop)\n")
     lines.append(md(pf.reset_index()))
 
     # ---------- D. top SHAP features (SKZ NOK logreg, SKZ weight rf, Polenta waste clean)
     fig, axes = plt.subplots(1, 3, figsize=(14, 4.6))
     specs = [(sk_shap[(sk_shap.target == "LBL_NOK") & (sk_shap.model == "logreg")], "SKZ NOK — logistic regression"),
-             (sk_shap[(sk_shap.target == "SCA_PartWeight") & (sk_shap.model == "rf")], "SKZ part weight — random forest"),
-             (po_shap[(po_shap.task == "waste_vs_rest") & (po_shap.subset == "clean rows")], "Polenta waste — RF, clean rows")]
-    for ax, (d, title) in zip(axes, specs):
+             (sk_shap[(sk_shap.target == "SCA_PartWeight") & (sk_shap.model == "rf")],
+              "SKZ part weight — random forest"),
+             (po_shap[(po_shap.task == "waste_vs_rest") & (po_shap.subset == "clean rows")],
+              "Polenta waste — RF, clean rows")]
+    for ax, (d, title) in zip(axes, specs, strict=True):
         top = d.groupby(["feature", "channel"]).mean_abs_shap.mean().sort_values().tail(12).reset_index()
         ax.barh(range(len(top)), top.mean_abs_shap, color="#2a78d6", height=0.7)
-        ax.set_yticks(range(len(top)), [f"{f[:38]}  [{c.replace('_', ' ')}]" for f, c in zip(top.feature, top.channel)],
+        ytick_labels = [f"{f[:38]}  [{c.replace('_', ' ')}]" for f, c in zip(top.feature, top.channel, strict=True)]
+        ax.set_yticks(range(len(top)), ytick_labels,
                       fontsize=6.8)
         ax.set_title(title, fontsize=9)
         ax.set_xlabel("mean |SHAP| on test folds")

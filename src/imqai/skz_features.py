@@ -156,11 +156,13 @@ def load_skz_model_table():
 
     cycle = [c for c in qua if c not in DAY_PROXY_COLS]  # oil temperature = warm-up clock
     cycle_raw = qua
-    clean = lambda cols: [c for c in cols if c not in DAY_PROXY_COLS]  # noqa: E731
+    def clean(cols):
+        return [c for c in cols if c not in DAY_PROXY_COLS]
+
     feature_sets = {
         "L1_settings": settings,
         "L2_cycle": cycle,
-        "L3_tc_env": cycle_raw + tc + env,                          # as in the brief (contains day proxies)
+        "L3_tc_env": cycle_raw + tc + env,                          # as in my plan (contains day proxies)
         "L3_clean": clean(cycle + tc),                           # same, day proxies removed
         "L4_curves": clean(cycle + tc) + crv_cols,               # + curve features
     }

@@ -122,7 +122,8 @@ def importance_job(target, model_name, seed):
         if np.isnan(base):
             continue
         for ch in CHANNELS:
-            drops = [base - score(kind, y[te], predict(kind, model, permute_within_day(X_te, CH_COLS[ch], DAY[te], rng)),
+            drops = [base - score(kind, y[te],
+                                  predict(kind, model, permute_within_day(X_te, CH_COLS[ch], DAY[te], rng)),
                                   DAY[te]) for _ in range(N_REPEATS)]
             rows.append(dict(target=target, model=model_name, seed=seed, fold=fold, channel=ch,
                              base_score=base, perm_drop=np.mean(drops)))
@@ -191,8 +192,8 @@ if __name__ == "__main__":
     sel_tasks = [delayed(selection_job)(t, v, s) for t in TARGETS
                  for v in ["with setpoints", "measured signals only"] for s in SEL_SEEDS]
     res = Parallel(n_jobs=-1, verbose=5)(imp_tasks + sel_tasks)
-    imp, shp = zip(*res[:len(imp_tasks)])
-    sel, sel_sum = zip(*res[len(imp_tasks):])
+    imp, shp = zip(*res[:len(imp_tasks)], strict=True)
+    sel, sel_sum = zip(*res[len(imp_tasks):], strict=True)
     pd.concat(imp).to_csv(OUT / "phase4_skz_importance.csv", index=False)
     s = pd.concat(shp).merge(CHMAP, on="feature")
     s.to_csv(OUT / "phase4_skz_shap_features.csv", index=False)

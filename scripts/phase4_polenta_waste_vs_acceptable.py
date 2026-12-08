@@ -38,7 +38,8 @@ for subset, mask in SUBSETS.items():
             p = np.zeros(len(y))
             for tr, te in within_class_chunks(y, 5):
                 p[te] = rf(seed).fit(d.iloc[tr][cols], y[tr]).predict_proba(d.iloc[te][cols])[:, 1]
-            rows.append(dict(subset=subset, features=name, seed=seed, n_waste=int(y.sum()), n_acceptable=int((1 - y).sum()),
+            rows.append(dict(subset=subset, features=name, seed=seed,
+                             n_waste=int(y.sum()), n_acceptable=int((1 - y).sum()),
                              roc_auc=roc_auc_score(y, p), bal_acc_05=balanced_accuracy_score(y, p >= 0.5)))
 out = pd.DataFrame(rows).groupby(["subset", "features"], sort=False).agg(
     n_waste=("n_waste", "first"), n_acceptable=("n_acceptable", "first"),
