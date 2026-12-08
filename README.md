@@ -283,11 +283,11 @@ I would be very grateful for your view (open an issue on this repository, or jus
   retrained the model 20 times ([shuffling check](docs/GLOSSARY.md#shuffling-check)). With random labels the AUC was
   0.51 on average, stayed at about 0.64 or below in 19 of the 20 runs, and reached 0.73 once — purely by luck. So in
   this dataset **an AUC around 0.65 means nothing**; only scores clearly above that show a real pattern.
-- **Read very high scores with care.** AUC 1.00 for sink marks means the 12 setting points with sink marks were
-  ranked perfectly above the other 35 in this test. With so few setting points, labels per setting point and extreme
-  settings, a perfect score is much easier here than on a real shop floor; it does not mean sink marks will always be
-  caught. The technical notes say holding pressure and related values explain sink marks almost completely
-  [TODO: confirm with Kerem whether this is the physical reason for the perfect score].
+- **AUC 1.00 for sink marks is not evidence of a perfect detector.** All 12 sink-mark setting points come from the two
+  December days and sit at corners of the experiment plan: on 7 Dec every setting point with the day's lowest holding
+  pressure (60 bar) had sink marks, and on 15 Dec every one combining the lowest holding pressure (200 bar) with the
+  highest mold temperature (80 °C). The setpoints alone already give AUC 0.97, so the model mainly recognises these
+  extreme settings; sink marks at normal settings are not tested.
 - Dataset 2 (Polenta) has **no time stamps**, and in my reading part of its waste class looks synthetic; I report the
   numbers without those rows.
 - "Important for the model" is **not proof of cause**. The physics explanations fit the data but were not tested by
