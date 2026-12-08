@@ -8,3 +8,6 @@ scikit-learn>=1.5
 shap>=0.46
 # Plots
 matplotlib>=3.8
+# Statistics and multi-objective optimisation (Phase 5)
+scipy>=1.11
+pymoo>=0.6.1

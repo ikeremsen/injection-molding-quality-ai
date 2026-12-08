@@ -7,13 +7,16 @@ better settings? This repository answers that question with three public dataset
 
 - **Problem:** the minimum data a logger on an injection molding machine must record to flag bad parts and improve settings.
 - **Data:** Main dataset (SKZ): 564 parts, 47 setting points, 200 Hz curves + cavity pressure · Dataset 2 (Polenta):
-  1451 production lenses · Dataset 3 (León): 1000 setting combinations (for setting optimisation, next step).
+  1451 production lenses · Dataset 3 (León): 1000 setting combinations, used for setting optimisation.
 - **Method:** grouped cross-validation by setting point + leave-one-day-out; thresholds tuned on training folds only;
   day-proxy signals removed ([leakage](docs/GLOSSARY.md#leakage-cheating)); [label-shuffling check](docs/GLOSSARY.md#shuffling-check);
-  [pVT](docs/GLOSSARY.md#pvt-model) physics baseline for part weight; nested forward selection of signal channels.
+  [pVT](docs/GLOSSARY.md#pvt-model) physics baseline for part weight; nested forward selection of signal channels;
+  NSGA-II on validated surrogate models, compared with random search and with the already-tested settings.
 - **Key results:** bad-part [AUC](docs/GLOSSARY.md#auc) 0.96 on unseen setting points; waste vs acceptable lens AUC 0.93;
   part weight ±0.5 g, and across days the pVT baseline (r = 0.98) beat the ML models; rankings transfer to a new day,
   thresholds do not → recalibration needed. Minimum logger: screw position, melt pressure, clamp force, temperatures, setpoints.
+  Settings (León): NSGA-II beats random search (hypervolume 0.724 vs 0.700) and points to the same region as the
+  paper's machine-tested settings; energy and weight variability are barely or not predictable from the settings.
 - **Main limitation:** SKZ labels describe whole setting points, not single parts — bad *settings* are recognisable;
   catching single bad parts in stable production is untested.
 - **My role:** defined the research question, the datasets and the validation rules (grouped splits by setting point,
@@ -62,8 +65,8 @@ flowchart LR
     style F stroke:#8a8984,stroke-width:3px
 ```
 
-Phase 1 = data audit · Goal 1 = Phases 2–3 · Goal 2 = Phase 4 · Goal 3 = Phase 5 (not started) · Phase 6 = final
-report. Goals 1 and 2 have a first answer from public data; it still has to be checked on shop-floor data.
+Phase 1 = data audit · Goal 1 = Phases 2–3 · Goal 2 = Phase 4 · Goal 3 = Phase 5 · Phase 6 = final report.
+All three goals have a first answer from public data; it still has to be checked on shop-floor data.
 
 ---
 
@@ -80,13 +83,14 @@ Code and file names call them `skz`, `polenta` and `leon`.
   values from the factory's MES, and 4 quality classes from a light-uniformity measurement. The only dataset from real
   production.
 - **Dataset 3 (León).** Published by Pérez-González et al. (2026), University of León (Spain): a Mateu & Solé
-  Minimat 60 made PP discs at 1000 setting combinations, with part weight, energy and cycle time. Reserved for Goal 3.
+  Minimat 60 made PP discs at 1000 setting combinations, with part weight, energy and cycle time. The best dataset
+  for learning how settings change the part.
 
 | Dataset | Size | Used for |
 |---|---|---|
 | Main dataset (SKZ) | 564 parts from 47 setting points (17 + 17 + 13 on the three days) | Goals 1 and 2 |
 | Dataset 2 (Polenta) | 1451 lenses | Goal 1: check on production data |
-| Dataset 3 (León) | 1000 setting points ("batches"), 5 weighed parts each | Goal 3 (next step) |
+| Dataset 3 (León) | 1000 setting points ("batches"), 5 weighed parts each | Goal 3: suggesting better settings |
 
 **Terms used below.** A **setting point** is one combination of machine settings, i.e. one experiment; in the Main
 dataset (SKZ) about 12 parts were made in a row at each (45 of 47 have exactly 12). The settings varied were cylinder
@@ -164,6 +168,30 @@ I grouped every calculated value by the physical signal it comes from and asked 
 - **OK/bad** was predicted as well from per-cycle values (peak, cushion, holding level) as from curves;
   **part weight needs the full curves**.
 
+### Better settings (Dataset 3, León)
+
+I trained models that predict, from the six settings, the part weight, the energy per batch and whether a good part
+(no heavy short shot) comes out, and searched for settings that hit the target weight of 5.645 g with low energy and a
+short cycle (NSGA-II, 20 000 model evaluations).
+
+| What the models can predict (random 5-fold CV) | Result |
+|---|---|
+| Part weight | error 0.041 g (constant guess: 0.220 g); 0.022 g on the paper's 7 machine-tested settings |
+| Good part vs short shot / no part | AUC 0.995 |
+| Energy per batch | error 5.4 Wh vs 6.2 Wh for a constant guess — settings explain only ~10 % |
+| Weight variability within a batch | not predictable (no better than a constant guess) |
+
+![Best trade-offs found](results/figures/phase5_tradeoffs.png)
+
+- NSGA-II finds better trade-offs than random search with the same budget and than the best of the 1000
+  already-tested settings (hypervolume 0.724 vs 0.700 vs 0.682).
+- The suggestions lie in one region: melt temperature 187–190 °C, injection pressure 22–24 bar, back pressure
+  22–23 bar, holding pressure 8–16 bar, short holding time. Two of them are almost identical to a setting the paper
+  re-ran on the machine, which measured 5.636 g.
+- The model points to a **region**, not an exact setting: its uncertainty there is about ±0.1–0.17 g. Energy can
+  hardly be traded off on this data, and the paper's variability limit cannot be enforced because variability is not
+  predictable from the settings. Details: [Phase 5 note](results/PHASE5_SUMMARY.md).
+
 ### Data issues found (in my reading)
 
 These are my observations from reading the data, not a judgment of the dataset authors. Evidence:
@@ -232,7 +260,8 @@ Details — signals, linking parts to cycles, labelling rules, experiment plan:
   numbers without those rows.
 - "Important for the model" is **not proof of cause**. The physics explanations fit the data but were not tested by
   dedicated experiments.
-- Setting suggestions (Goal 3, coming) will be **hypotheses** until they are run on a machine.
+- Setting suggestions (Goal 3) are **hypotheses** until they are run on a machine; energy and weight variability are
+  barely or not predictable from the six settings of Dataset 3 (León).
 
 ---
 
@@ -240,7 +269,8 @@ Details — signals, linking parts to cycles, labelling rules, experiment plan:
 
 Working notes written during the analysis:
 [Phase 1 – data audit](results/audit/PHASE1_SUMMARY.md) · [Phase 2 – OK/bad and weight prediction](results/PHASE2_SUMMARY.md) ·
-[Phase 3 – production check](results/PHASE3_SUMMARY.md) · [Phase 4 – which signals matter](results/PHASE4_SUMMARY.md).
+[Phase 3 – production check](results/PHASE3_SUMMARY.md) · [Phase 4 – which signals matter](results/PHASE4_SUMMARY.md) ·
+[Phase 5 – better settings](results/PHASE5_SUMMARY.md).
 Glossary of terms: [docs/GLOSSARY.md](docs/GLOSSARY.md).
 
 ---
@@ -282,6 +312,7 @@ repository root (ignored by git). To keep the data elsewhere, set `IMAI_DATA_ROO
 | Phase 2 | `scripts/phase2_skz_classification.py`, `phase2_skz_regression.py`, `phase2_report.py` | ~35 min on 12 cores |
 | Phase 3 | `scripts/phase3_polenta.py`, `phase3_report.py` | ~12 min |
 | Phase 4 | `scripts/phase4_skz.py`, `phase4_polenta.py`, `phase4_polenta_waste_vs_acceptable.py`, `phase4_logger_check.py`, `phase4_report.py` | ~30 min |
+| Phase 5 | `scripts/phase5_leon_surrogates.py`, `phase5_leon_optimise.py`, `phase5_report.py` | ~6 min |
 
 All random seeds are fixed, so every table and figure in `results/` can be regenerated.
 
