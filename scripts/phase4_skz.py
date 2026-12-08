@@ -29,11 +29,10 @@ import shap
 from joblib import Parallel, delayed
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 
 from imqai.loaders import RESULTS_DIR
-from imqai.modeling import _imp, make_classifier, make_regressor
+from imqai.modeling import _imp, grouped_splits, make_classifier, make_regressor
 from imqai.signals import add_previous_cycle_dosing, channel_table, skz_channel
 from imqai.skz_features import load_skz_model_table
 
@@ -69,11 +68,8 @@ def score(kind, y, pred, days):
     return -np.abs(res).mean()
 
 
-def splits(kind, y, seed, n=5, groups=G, X=None):
-    X = np.zeros(len(y)) if X is None else X
-    if kind == "cls":
-        return StratifiedGroupKFold(n, shuffle=True, random_state=seed).split(X, y, groups)
-    return GroupKFold(n, shuffle=True, random_state=seed).split(X, y, groups)
+def splits(kind, y, seed, n=5, groups=G):
+    return grouped_splits(y, groups, seed, n_splits=n, stratified=(kind == "cls"))
 
 
 def build(kind, model_name, seed):

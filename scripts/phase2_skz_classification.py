@@ -11,10 +11,9 @@ import time
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
-from sklearn.model_selection import StratifiedGroupKFold
 
 from imqai.loaders import RESULTS_DIR
-from imqai.modeling import (CLASSIFIERS, SEEDS, classification_metrics,
+from imqai.modeling import (grouped_splits, CLASSIFIERS, SEEDS, classification_metrics,
                           cross_day_splits, drop_unavailable, make_classifier, tuned_threshold)
 from imqai.skz_features import load_skz_model_table
 
@@ -47,8 +46,7 @@ def run_group_cv(target, fs, model_name, seed):
     cols = FEATURE_SETS[fs]
     X, y = df[cols], df[target].astype(int).values
     p_all, yhat_all, stumps = np.zeros(len(y)), np.zeros(len(y), int), []
-    cv = StratifiedGroupKFold(5, shuffle=True, random_state=seed)
-    for tr, te in cv.split(X, y, GROUPS):
+    for tr, te in grouped_splits(y, GROUPS, seed):
         p, yhat, sf = fit_predict(model_name, seed, X.iloc[tr], y[tr], GROUPS[tr], X.iloc[te])
         p_all[te], yhat_all[te] = p, yhat
         stumps.append(sf)

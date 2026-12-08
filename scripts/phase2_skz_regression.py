@@ -15,10 +15,9 @@ import time
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
-from sklearn.model_selection import GroupKFold
 
 from imqai.loaders import RESULTS_DIR
-from imqai.modeling import (REGRESSORS, SEEDS, cross_day_splits, drop_unavailable,
+from imqai.modeling import (grouped_splits, REGRESSORS, SEEDS, cross_day_splits, drop_unavailable,
                           make_regressor, regression_metrics)
 from imqai.skz_features import load_skz_model_table
 
@@ -48,7 +47,7 @@ def predict(model_name, seed, cols, tr, te):
 def run_group_cv(fs, model_name, seed):
     cols = FEATURE_SETS[fs]
     pred = np.zeros(len(Y))
-    for tr, te in GroupKFold(5, shuffle=True, random_state=seed).split(df, Y, GROUPS):
+    for tr, te in grouped_splits(Y, GROUPS, seed, stratified=False):
         pred[te] = predict(model_name, seed, cols, tr, te)
     row = regression_metrics(Y, pred, DAYS)
     row.update(scheme="group_5fold", test="all (pooled out-of-fold)", features=fs,
