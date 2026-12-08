@@ -128,15 +128,15 @@ A quantity the machine or a sensor measures, for example *screw position*, *melt
 A data logger records signals.
 
 ### Curve vs per-cycle value
-A curve is a signal recorded many times during one *cycle* (for example 200 times per second), so you can see its
-shape. A per-cycle value is one number per cycle, for example the peak pressure or the *cushion*.
+A curve is a signal recorded many times during one *cycle* (for example 200 times per second), so its shape is
+visible. A per-cycle value is one number per cycle, for example the peak pressure or the *cushion*.
 
 ### Feature
 A number calculated from a signal and given to the *model*, for example "highest pressure during holding". This
 repository mostly says "signal value" instead.
 
 ### Label
-The answer we want the model to learn, recorded for each part: OK or bad, which defect, or the part weight.
+The answer the model should learn, recorded for each part: OK or bad, which defect, or the part weight.
 
 ### Model
 A program that learns the link between machine signals and the *label* from examples, and then predicts the label
